@@ -19,11 +19,29 @@
 }
 
 html {
-  color-scheme: light dark;
+  color-scheme: light;
 }
+
 * {
-  @apply border-gray-200 dark:border-gray-800;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
+
 body {
-  @apply bg-gray-50 text-gray-950 dark:bg-gray-900 dark:text-gray-200;
+  background: #f9fafb;
+  color: #111827;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Scrollbar for board */
+.board-scroll::-webkit-scrollbar {
+  height: 8px;
+}
+.board-scroll::-webkit-scrollbar-track {
+  background: #f3f4f6;
+}
+.board-scroll::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 4px;
 }

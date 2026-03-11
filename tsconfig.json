@@ -15,5 +15,7 @@
     // Type Checking & Safety
     "skipLibCheck": true,
     "strict": true
-  }
+  },
+  "include": ["src"],
+  "exclude": ["LISTA", "node_modules", "dist"]
 }
