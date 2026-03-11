@@ -37,14 +37,3 @@ body {
   font-family: "Fira Sans", -apple-system, sans-serif;
 }
 
-/* Scrollbar for board */
-.board-scroll::-webkit-scrollbar {
-  height: 8px;
-}
-.board-scroll::-webkit-scrollbar-track {
-  background: #f3f4f6;
-}
-.board-scroll::-webkit-scrollbar-thumb {
-  background: #d1d5db;
-  border-radius: 4px;
-}

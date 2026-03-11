@@ -21,7 +21,6 @@ export default function Column(props: ColumnProps) {
 
   const sortedTasks = () => [...props.tasks].sort((a, b) => a.order - b.order);
 
-  // Global Escape listener for closing add card form
   createEffect(() => {
     if (!addingCard()) return;
     const handleEscape = (e: KeyboardEvent) => {
@@ -88,35 +87,16 @@ export default function Column(props: ColumnProps) {
       <section
         data-column-id={props.id}
         onKeyDown={(e) => { if (e.key === 'Escape' && addingCard()) cancelAddCard(); }}
-        class="bg-red-400 border-pink-300 border radius-xs"
-        style={{
-          background: '#f3f4f6',
-          'border-radius': '10px',
-          padding: '12px',
-          width: '280px',
-          'min-width': '280px',
-          display: 'flex',
-          'flex-direction': 'column',
-          gap: '8px',
-          'max-height': 'calc(100vh - 80px)',
-          overflow: 'auto',
-        }}
+        class="bg-gray-100 rounded-xl p-3 w-[280px] min-w-[280px] flex flex-col gap-2 max-h-[calc(100vh-80px)] overflow-auto"
       >
         {/* Column header */}
-        <div style={{ display: 'flex', 'align-items': 'center', 'justify-content': 'space-between', gap: '8px' }}>
+        <div class="flex items-center justify-between gap-2">
           <Show
             when={renaming()}
             fallback={
               <h2
                 onDblClick={startRename}
-                style={{
-                  'font-size': '14px',
-                  'font-weight': '600',
-                  margin: '0',
-                  flex: '1',
-                  cursor: 'default',
-                  color: '#374151',
-                }}
+                class="text-sm font-semibold flex-1 cursor-default text-gray-700"
               >
                 {props.name}
               </h2>
@@ -129,31 +109,15 @@ export default function Column(props: ColumnProps) {
               onBlur={commitRename}
               onKeyDown={handleRenameKeyDown}
               ref={(el) => setTimeout(() => el?.focus(), 0)}
-              style={{
-                flex: '1',
-                'font-size': '14px',
-                'font-weight': '600',
-                border: '1px solid #3b82f6',
-                'border-radius': '4px',
-                padding: '2px 6px',
-                outline: 'none',
-              }}
+              class="flex-1 text-sm font-semibold border border-blue-500 rounded px-1 py-0.5 outline-none"
             />
           </Show>
 
-          <div style={{ position: 'relative' }}>
+          <div class="relative">
             <button
               aria-label="Column options"
               onClick={() => setMenuOpen(v => !v)}
-              style={{
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                padding: '2px 6px',
-                'font-size': '18px',
-                color: '#6b7280',
-                'border-radius': '4px',
-              }}
+              class="bg-transparent border-none cursor-pointer px-1 py-0.5 text-lg text-gray-500 rounded"
             >
               ⋮
             </button>
@@ -161,55 +125,25 @@ export default function Column(props: ColumnProps) {
             <Show when={menuOpen()}>
               <div
                 role="menu"
-                style={{
-                  position: 'absolute',
-                  top: '100%',
-                  right: '0',
-                  background: 'white',
-                  border: '1px solid #e5e7eb',
-                  'border-radius': '6px',
-                  'box-shadow': '0 4px 12px rgba(0,0,0,0.15)',
-                  'z-index': '200',
-                  'min-width': '130px',
-                }}
+                class="absolute top-full right-0 bg-white border border-gray-200 rounded-md shadow-lg z-[200] min-w-[130px]"
               >
                 <button
                   role="menuitem"
                   onClick={startRename}
-                  style={{
-                    display: 'block',
-                    width: '100%',
-                    padding: '8px 12px',
-                    background: 'none',
-                    border: 'none',
-                    cursor: 'pointer',
-                    'text-align': 'left',
-                    'font-size': '14px',
-                    color: '#374151',
-                  }}
+                  class="block w-full px-3 py-2 bg-transparent border-none cursor-pointer text-left text-sm text-gray-700"
                 >
                   Rename
                 </button>
                 <button
                   role="menuitem"
                   onClick={handleDeleteColumn}
-                  style={{
-                    display: 'block',
-                    width: '100%',
-                    padding: '8px 12px',
-                    background: 'none',
-                    border: 'none',
-                    cursor: 'pointer',
-                    'text-align': 'left',
-                    'font-size': '14px',
-                    color: '#ef4444',
-                  }}
+                  class="block w-full px-3 py-2 bg-transparent border-none cursor-pointer text-left text-sm text-red-500"
                 >
                   Delete
                 </button>
               </div>
               <div
-                style={{ position: 'fixed', inset: '0', 'z-index': '199' }}
+                class="fixed inset-0 z-[199]"
                 onClick={() => setMenuOpen(false)}
               />
             </Show>
@@ -227,23 +161,14 @@ export default function Column(props: ColumnProps) {
           fallback={
             <button
               onClick={startAddCard}
-              style={{
-                background: 'none',
-                border: '1px dashed #d1d5db',
-                'border-radius': '6px',
-                padding: '8px 12px',
-                cursor: 'pointer',
-                color: '#6b7280',
-                'font-size': '14px',
-                'text-align': 'left',
-              }}
+              class="bg-transparent border border-dashed border-gray-300 rounded-md px-3 py-2 cursor-pointer text-gray-500 text-sm text-left"
             >
               + Add card
             </button>
           }
         >
           <div
-            style={{ display: 'flex', 'flex-direction': 'column', gap: '6px' }}
+            class="flex flex-col gap-[6px]"
             onKeyDown={(e) => { if (e.key === 'Escape') cancelAddCard(); }}
           >
             <input
@@ -254,44 +179,23 @@ export default function Column(props: ColumnProps) {
               placeholder="Card title..."
               autofocus
               ref={(el) => { if (el) el.focus(); }}
-              style={{
-                border: '1px solid #3b82f6',
-                'border-radius': '6px',
-                padding: '8px 10px',
-                'font-size': '14px',
-                outline: 'none',
-                width: '100%',
-                'box-sizing': 'border-box',
-              }}
+              class="border border-blue-500 rounded-md px-[10px] py-2 text-sm outline-none w-full"
             />
-            <div style={{ display: 'flex', gap: '6px' }}>
+            <div class="flex gap-[6px]">
               <button
                 onClick={submitCard}
                 disabled={!cardTitle().trim()}
-                style={{
-                  flex: '1',
-                  padding: '6px 12px',
-                  background: cardTitle().trim() ? '#3b82f6' : '#e5e7eb',
-                  color: cardTitle().trim() ? 'white' : '#9ca3af',
-                  border: 'none',
-                  'border-radius': '6px',
-                  cursor: cardTitle().trim() ? 'pointer' : 'not-allowed',
-                  'font-size': '14px',
+                class="flex-1 px-3 py-[6px] border-none rounded-md text-sm cursor-pointer"
+                classList={{
+                  'bg-blue-500 text-white': !!cardTitle().trim(),
+                  'bg-gray-200 text-gray-400 cursor-not-allowed': !cardTitle().trim(),
                 }}
               >
                 Add
               </button>
               <button
                 onClick={cancelAddCard}
-                style={{
-                  padding: '6px 12px',
-                  background: 'none',
-                  border: '1px solid #e5e7eb',
-                  'border-radius': '6px',
-                  cursor: 'pointer',
-                  'font-size': '14px',
-                  color: '#6b7280',
-                }}
+                class="px-3 py-[6px] bg-transparent border border-gray-200 rounded-md cursor-pointer text-sm text-gray-500"
               >
                 Cancel
               </button>
@@ -304,55 +208,31 @@ export default function Column(props: ColumnProps) {
       <Show when={confirmDelete()}>
         <dialog
           open
-          style={{
-            position: 'fixed',
-            inset: '0',
-            margin: 'auto',
-            padding: '24px',
-            border: '1px solid #e5e7eb',
-            'border-radius': '12px',
-            'box-shadow': '0 16px 48px rgba(0,0,0,0.2)',
-            'z-index': '1000',
-            'max-width': '360px',
-            width: '90%',
-          }}
+          class="fixed inset-0 m-auto p-6 border border-gray-200 rounded-xl shadow-2xl z-[1000] max-w-[360px] w-[90%]"
         >
-          <h2 style={{ 'font-size': '16px', 'font-weight': '600', 'margin-bottom': '8px' }}>Delete column?</h2>
-          <p style={{ 'font-size': '14px', color: '#6b7280', 'margin-bottom': '16px' }}>
+          <h2 class="text-base font-semibold mb-2">Delete column?</h2>
+          <p class="text-sm text-gray-500 mb-4">
             {props.tasks.length > 0
               ? `This column has ${props.tasks.length} card(s). They will be moved to the first remaining column.`
               : 'This action cannot be undone.'}
           </p>
-          <div style={{ display: 'flex', gap: '8px', 'justify-content': 'flex-end' }}>
+          <div class="flex gap-2 justify-end">
             <button
               onClick={() => setConfirmDelete(false)}
-              style={{
-                padding: '8px 16px',
-                border: '1px solid #e5e7eb',
-                'border-radius': '6px',
-                background: 'white',
-                cursor: 'pointer',
-              }}
+              class="px-4 py-2 border border-gray-200 rounded-md bg-white cursor-pointer"
             >
               Cancel
             </button>
             <button
               onClick={confirmDeleteColumn}
-              style={{
-                padding: '8px 16px',
-                border: 'none',
-                'border-radius': '6px',
-                background: '#ef4444',
-                color: 'white',
-                cursor: 'pointer',
-              }}
+              class="px-4 py-2 border-none rounded-md bg-red-500 text-white cursor-pointer"
             >
               Delete
             </button>
           </div>
         </dialog>
         <div
-          style={{ position: 'fixed', inset: '0', background: 'rgba(0,0,0,0.4)', 'z-index': '999' }}
+          class="fixed inset-0 bg-black/40 z-[999]"
           onClick={() => setConfirmDelete(false)}
         />
       </Show>

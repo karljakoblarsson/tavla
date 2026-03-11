@@ -24,7 +24,6 @@ function BoardContent(props: { boardId: string }) {
   const [addingColumn, setAddingColumn] = createSignal(false);
   const [columnName, setColumnName] = createSignal('');
 
-  // Track board visit
   const doTrack = () => {
     trackBoardVisit(props.boardId, board.boardName() || props.boardId);
   };
@@ -50,46 +49,23 @@ function BoardContent(props: { boardId: string }) {
     board.tasks.filter(t => t.columnId === columnId);
 
   return (
-    <div style={{ display: 'flex', 'flex-direction': 'column', height: '100vh', overflow: 'hidden' }}>
+    <div class="flex flex-col h-screen overflow-hidden">
       {/* Header */}
-      <header style={{
-        display: 'flex',
-        'align-items': 'center',
-        gap: '12px',
-        padding: '12px 16px',
-        background: 'white',
-        'border-bottom': '1px solid #e5e7eb',
-        'flex-shrink': '0',
-      }}>
+      <header class="flex items-center gap-3 px-4 py-3 bg-white border-b border-gray-200 shrink-0">
         <button
           aria-label="Menu"
           onClick={() => setMenuOpen(true)}
-          style={{
-            background: 'none',
-            border: 'none',
-            cursor: 'pointer',
-            'font-size': '20px',
-            padding: '4px 8px',
-            'border-radius': '6px',
-            color: '#374151',
-          }}
+          class="bg-transparent border-none cursor-pointer text-xl px-2 py-1 rounded-md text-gray-700"
         >
           ☰
         </button>
-        <h1 style={{ 'font-size': '16px', 'font-weight': '600', margin: '0', color: '#111827', flex: '1' }}>
+        <h1 class="text-base font-semibold text-gray-900 flex-1">
           {board.boardName() || 'Untitled Board'}
         </h1>
       </header>
 
       {/* Board content */}
-      <div style={{
-        display: 'flex',
-        gap: '12px',
-        padding: '16px',
-        overflow: 'auto',
-        flex: '1',
-        'align-items': 'flex-start',
-      }}>
+      <div class="flex gap-3 p-4 overflow-auto flex-1 items-start">
         <For each={board.columns}>
           {(col) => (
             <Column
@@ -102,36 +78,19 @@ function BoardContent(props: { boardId: string }) {
         </For>
 
         {/* Add column */}
-        <div style={{ 'min-width': '200px' }}>
+        <div class="min-w-[200px]">
           <Show
             when={addingColumn()}
             fallback={
               <button
                 onClick={() => setAddingColumn(true)}
-                style={{
-                  background: 'rgba(255,255,255,0.7)',
-                  border: '1px dashed #d1d5db',
-                  'border-radius': '10px',
-                  padding: '12px 16px',
-                  cursor: 'pointer',
-                  color: '#6b7280',
-                  'font-size': '14px',
-                  'white-space': 'nowrap',
-                }}
+                class="bg-white/70 border border-dashed border-gray-300 rounded-xl px-4 py-3 cursor-pointer text-gray-500 text-sm whitespace-nowrap"
               >
                 + Add column
               </button>
             }
           >
-            <div style={{
-              background: 'white',
-              'border-radius': '10px',
-              padding: '12px',
-              border: '1px solid #e5e7eb',
-              display: 'flex',
-              'flex-direction': 'column',
-              gap: '8px',
-            }}>
+            <div class="bg-white rounded-xl p-3 border border-gray-200 flex flex-col gap-2">
               <input
                 aria-label="Column name"
                 value={columnName()}
@@ -139,42 +98,23 @@ function BoardContent(props: { boardId: string }) {
                 onKeyDown={handleColumnKeyDown}
                 placeholder="Column name..."
                 ref={(el) => setTimeout(() => el?.focus(), 0)}
-                style={{
-                  border: '1px solid #3b82f6',
-                  'border-radius': '6px',
-                  padding: '8px 10px',
-                  'font-size': '14px',
-                  outline: 'none',
-                }}
+                class="border border-blue-500 rounded-md px-[10px] py-2 text-sm outline-none"
               />
-              <div style={{ display: 'flex', gap: '6px' }}>
+              <div class="flex gap-[6px]">
                 <button
                   onClick={handleAddColumn}
                   disabled={!columnName().trim()}
-                  style={{
-                    flex: '1',
-                    padding: '6px 12px',
-                    background: columnName().trim() ? '#3b82f6' : '#e5e7eb',
-                    color: columnName().trim() ? 'white' : '#9ca3af',
-                    border: 'none',
-                    'border-radius': '6px',
-                    cursor: columnName().trim() ? 'pointer' : 'not-allowed',
-                    'font-size': '14px',
+                  class="flex-1 px-3 py-[6px] border-none rounded-md cursor-pointer text-sm"
+                  classList={{
+                    'bg-blue-500 text-white': !!columnName().trim(),
+                    'bg-gray-200 text-gray-400 cursor-not-allowed': !columnName().trim(),
                   }}
                 >
                   Add
                 </button>
                 <button
                   onClick={() => { setAddingColumn(false); setColumnName(''); }}
-                  style={{
-                    padding: '6px 12px',
-                    background: 'none',
-                    border: '1px solid #e5e7eb',
-                    'border-radius': '6px',
-                    cursor: 'pointer',
-                    'font-size': '14px',
-                    color: '#6b7280',
-                  }}
+                  class="px-3 py-[6px] bg-transparent border border-gray-200 rounded-md cursor-pointer text-sm text-gray-500"
                 >
                   Cancel
                 </button>

@@ -26,7 +26,6 @@ function TaskDetailContent(props: { boardId: string; taskId: string }) {
 
   const task = (): Task | undefined => board.tasks.find(t => t.id === props.taskId);
 
-  // Sync description value from store
   createEffect(() => {
     const t = task();
     if (t) {
@@ -69,53 +68,39 @@ function TaskDetailContent(props: { boardId: string; taskId: string }) {
   }
 
   return (
-    <div style={{ 'min-height': '100vh', background: '#f9fafb', padding: '0' }}>
+    <div class="min-h-screen bg-gray-50">
       {/* Header */}
-      <header style={{
-        display: 'flex',
-        'align-items': 'center',
-        gap: '12px',
-        padding: '12px 16px',
-        background: 'white',
-        'border-bottom': '1px solid #e5e7eb',
-      }}>
+      <header class="flex items-center gap-3 px-4 py-3 bg-white border-b border-gray-200">
         <button
           onClick={handleBack}
-          style={{
-            background: 'none',
-            border: 'none',
-            cursor: 'pointer',
-            'font-size': '20px',
-            padding: '4px 8px',
-            color: '#374151',
-          }}
+          class="bg-transparent border-none cursor-pointer text-xl px-2 py-1 text-gray-700"
           aria-label="Back to board"
         >
           ←
         </button>
-        <span style={{ 'font-size': '14px', color: '#6b7280' }}>Board</span>
+        <span class="text-sm text-gray-500">Board</span>
       </header>
 
       <Show
         when={task()}
         fallback={
-          <div style={{ padding: '24px', 'text-align': 'center', color: '#6b7280' }}>
+          <div class="p-6 text-center text-gray-500">
             Task not found
           </div>
         }
       >
         {(t) => (
-          <div style={{ 'max-width': '640px', margin: '0 auto', padding: '24px 16px' }}>
+          <div class="max-w-[640px] mx-auto px-4 py-6">
             {/* Title */}
-            <h1 style={{ 'font-size': '20px', 'font-weight': '700', color: '#111827', 'margin-bottom': '20px' }}>
+            <h1 class="text-xl font-bold text-gray-900 mb-5">
               {t().title}
             </h1>
 
             {/* Status selector */}
-            <div style={{ 'margin-bottom': '16px' }}>
+            <div class="mb-4">
               <label
                 for="status-select"
-                style={{ display: 'block', 'font-size': '12px', 'font-weight': '500', color: '#6b7280', 'margin-bottom': '4px', 'text-transform': 'uppercase', 'letter-spacing': '0.05em' }}
+                class="block text-xs font-medium text-gray-500 mb-1 uppercase tracking-wide"
               >
                 Status
               </label>
@@ -124,16 +109,7 @@ function TaskDetailContent(props: { boardId: string; taskId: string }) {
                 aria-label="Status"
                 value={t().columnId}
                 onChange={handleStatusChange}
-                style={{
-                  width: '100%',
-                  padding: '8px 10px',
-                  border: '1px solid #e5e7eb',
-                  'border-radius': '6px',
-                  'font-size': '14px',
-                  background: 'white',
-                  outline: 'none',
-                  cursor: 'pointer',
-                }}
+                class="w-full px-[10px] py-2 border border-gray-200 rounded-md text-sm bg-white outline-none cursor-pointer"
               >
                 <For each={board.columns}>
                   {(col) => (
@@ -144,10 +120,10 @@ function TaskDetailContent(props: { boardId: string; taskId: string }) {
             </div>
 
             {/* Description */}
-            <div style={{ 'margin-bottom': '20px' }}>
+            <div class="mb-5">
               <label
                 for="description-textarea"
-                style={{ display: 'block', 'font-size': '12px', 'font-weight': '500', color: '#6b7280', 'margin-bottom': '4px', 'text-transform': 'uppercase', 'letter-spacing': '0.05em' }}
+                class="block text-xs font-medium text-gray-500 mb-1 uppercase tracking-wide"
               >
                 Description
               </label>
@@ -159,59 +135,42 @@ function TaskDetailContent(props: { boardId: string; taskId: string }) {
                 onBlur={handleDescriptionBlur}
                 placeholder="Add a description..."
                 rows={4}
-                style={{
-                  width: '100%',
-                  'box-sizing': 'border-box',
-                  padding: '8px 10px',
-                  border: '1px solid #e5e7eb',
-                  'border-radius': '6px',
-                  'font-size': '14px',
-                  resize: 'vertical',
-                  outline: 'none',
-                  'font-family': 'inherit',
-                }}
+                class="w-full px-[10px] py-2 border border-gray-200 rounded-md text-sm resize-y outline-none font-[inherit]"
               />
             </div>
 
             {/* Subtasks */}
-            <div style={{ 'margin-bottom': '20px' }}>
-              <p style={{ 'font-size': '12px', 'font-weight': '500', color: '#6b7280', 'margin-bottom': '8px', 'margin-top': '0', 'text-transform': 'uppercase', 'letter-spacing': '0.05em' }}>
+            <div class="mb-5">
+              <p class="text-xs font-medium text-gray-500 mb-2 uppercase tracking-wide">
                 Subtasks
               </p>
               <ul
                 aria-label="Subtasks"
-                style={{ 'list-style': 'none', margin: '0 0 12px 0', padding: '0', display: 'flex', 'flex-direction': 'column', gap: '4px' }}
+                class="list-none m-0 mb-3 p-0 flex flex-col gap-1"
               >
                 <For each={t().subtasks}>
                   {(subtask) => (
-                    <li style={{ display: 'flex', 'align-items': 'center', gap: '8px', padding: '6px 0' }}>
+                    <li class="flex items-center gap-2 py-[6px]">
                       <input
                         type="checkbox"
                         aria-label={subtask.label}
                         checked={subtask.done}
                         onChange={(e) => board.updateSubtask(props.taskId, subtask.id, { done: e.currentTarget.checked })}
-                        style={{ 'flex-shrink': '0', width: '16px', height: '16px', cursor: 'pointer' }}
+                        class="shrink-0 w-4 h-4 cursor-pointer"
                       />
-                      <span style={{
-                        flex: '1',
-                        'font-size': '14px',
-                        color: subtask.done ? '#9ca3af' : '#374151',
-                        'text-decoration': subtask.done ? 'line-through' : 'none',
-                      }}>
+                      <span
+                        class="flex-1 text-sm"
+                        classList={{
+                          'text-gray-400 line-through': subtask.done,
+                          'text-gray-700': !subtask.done,
+                        }}
+                      >
                         {subtask.label}
                       </span>
                       <button
                         aria-label="Remove subtask"
                         onClick={() => board.removeSubtask(props.taskId, subtask.id)}
-                        style={{
-                          background: 'none',
-                          border: 'none',
-                          cursor: 'pointer',
-                          color: '#9ca3af',
-                          'font-size': '16px',
-                          padding: '0 4px',
-                          'flex-shrink': '0',
-                        }}
+                        class="bg-transparent border-none cursor-pointer text-gray-400 text-base px-1 shrink-0"
                       >
                         ✕
                       </button>
@@ -221,7 +180,7 @@ function TaskDetailContent(props: { boardId: string; taskId: string }) {
               </ul>
 
               {/* Add subtask */}
-              <div style={{ display: 'flex', gap: '8px' }}>
+              <div class="flex gap-2">
                 <input
                   type="text"
                   aria-label="Add subtask"
@@ -229,28 +188,16 @@ function TaskDetailContent(props: { boardId: string; taskId: string }) {
                   onInput={(e) => setSubtaskInput(e.currentTarget.value)}
                   onKeyDown={handleSubtaskKeyDown}
                   placeholder="Add a subtask..."
-                  style={{
-                    flex: '1',
-                    padding: '8px 10px',
-                    border: '1px solid #e5e7eb',
-                    'border-radius': '6px',
-                    'font-size': '14px',
-                    outline: 'none',
-                  }}
+                  class="flex-1 px-[10px] py-2 border border-gray-200 rounded-md text-sm outline-none"
                 />
                 <button
                   aria-label="Add subtask"
                   onClick={handleAddSubtask}
                   disabled={!subtaskInput().trim()}
-                  style={{
-                    padding: '8px 14px',
-                    background: subtaskInput().trim() ? '#3b82f6' : '#e5e7eb',
-                    color: subtaskInput().trim() ? 'white' : '#9ca3af',
-                    border: 'none',
-                    'border-radius': '6px',
-                    cursor: subtaskInput().trim() ? 'pointer' : 'not-allowed',
-                    'font-size': '14px',
-                    'white-space': 'nowrap',
+                  class="px-[14px] py-2 border-none rounded-md text-sm whitespace-nowrap cursor-pointer"
+                  classList={{
+                    'bg-blue-500 text-white': !!subtaskInput().trim(),
+                    'bg-gray-200 text-gray-400 cursor-not-allowed': !subtaskInput().trim(),
                   }}
                 >
                   Add subtask
@@ -259,18 +206,10 @@ function TaskDetailContent(props: { boardId: string; taskId: string }) {
             </div>
 
             {/* Delete card */}
-            <div style={{ 'padding-top': '16px', 'border-top': '1px solid #e5e7eb' }}>
+            <div class="pt-4 border-t border-gray-200">
               <button
                 onClick={() => setConfirmDelete(true)}
-                style={{
-                  padding: '8px 16px',
-                  background: 'none',
-                  border: '1px solid #ef4444',
-                  'border-radius': '6px',
-                  color: '#ef4444',
-                  cursor: 'pointer',
-                  'font-size': '14px',
-                }}
+                class="px-4 py-2 bg-transparent border border-red-500 rounded-md text-red-500 cursor-pointer text-sm"
               >
                 Delete card
               </button>
@@ -283,53 +222,29 @@ function TaskDetailContent(props: { boardId: string; taskId: string }) {
       <Show when={confirmDelete()}>
         <dialog
           open
-          style={{
-            position: 'fixed',
-            inset: '0',
-            margin: 'auto',
-            padding: '24px',
-            border: '1px solid #e5e7eb',
-            'border-radius': '12px',
-            'box-shadow': '0 16px 48px rgba(0,0,0,0.2)',
-            'z-index': '1000',
-            'max-width': '360px',
-            width: '90%',
-          }}
+          class="fixed inset-0 m-auto p-6 border border-gray-200 rounded-xl shadow-2xl z-[1000] max-w-[360px] w-[90%]"
         >
-          <h2 style={{ 'font-size': '16px', 'font-weight': '600', 'margin-bottom': '8px' }}>Delete card?</h2>
-          <p style={{ 'font-size': '14px', color: '#6b7280', 'margin-bottom': '16px' }}>
+          <h2 class="text-base font-semibold mb-2">Delete card?</h2>
+          <p class="text-sm text-gray-500 mb-4">
             This action cannot be undone.
           </p>
-          <div style={{ display: 'flex', gap: '8px', 'justify-content': 'flex-end' }}>
+          <div class="flex gap-2 justify-end">
             <button
               onClick={() => setConfirmDelete(false)}
-              style={{
-                padding: '8px 16px',
-                border: '1px solid #e5e7eb',
-                'border-radius': '6px',
-                background: 'white',
-                cursor: 'pointer',
-              }}
+              class="px-4 py-2 border border-gray-200 rounded-md bg-white cursor-pointer"
             >
               Cancel
             </button>
             <button
               onClick={handleDeleteCard}
-              style={{
-                padding: '8px 16px',
-                border: 'none',
-                'border-radius': '6px',
-                background: '#ef4444',
-                color: 'white',
-                cursor: 'pointer',
-              }}
+              class="px-4 py-2 border-none rounded-md bg-red-500 text-white cursor-pointer"
             >
               Delete
             </button>
           </div>
         </dialog>
         <div
-          style={{ position: 'fixed', inset: '0', background: 'rgba(0,0,0,0.4)', 'z-index': '999' }}
+          class="fixed inset-0 bg-black/40 z-[999]"
           onClick={() => setConfirmDelete(false)}
         />
       </Show>

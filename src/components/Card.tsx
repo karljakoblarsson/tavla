@@ -19,7 +19,6 @@ export default function Card(props: CardProps) {
   const doneCount = () => props.task.subtasks.filter(s => s.done).length;
 
   function handleClick(e: MouseEvent) {
-    // Don't navigate if clicking options button, menu, or during drag
     if (isDragging()) return;
     const target = e.target as HTMLElement;
     if (target.closest('button') || target.closest('[role="menu"]')) return;
@@ -31,7 +30,6 @@ export default function Card(props: CardProps) {
     const target = e.target as HTMLElement;
     if (target.closest('button') || target.closest('[role="menu"]')) return;
     if (e.button !== 0) return;
-    // Don't preventDefault - we still want click to fire if no drag occurs
     startDrag(e, props.task.id, props.task.columnId, props.task.title, board.moveTask);
   }
 
@@ -75,39 +73,23 @@ export default function Card(props: CardProps) {
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
-        class="rounded-md bg-blue-200 border border-pink-300"
-        style={{
-          padding: '10px 12px',
-          cursor: 'pointer',
-          position: 'relative',
-          'user-select': 'none',
-          'touch-action': 'none',
-        }}
+        class="relative px-3 py-2 cursor-pointer select-none touch-none bg-white rounded-md border border-gray-200 shadow-sm"
       >
-        <div style={{ display: 'flex', 'align-items': 'flex-start', 'justify-content': 'space-between', gap: '4px' }}>
-          <span style={{ 'font-size': '14px', 'font-weight': '500', 'line-height': '1.4', flex: '1' }}>
+        <div class="flex items-start justify-between gap-1">
+          <span class="text-sm font-medium leading-snug flex-1">
             {props.task.title}
           </span>
           <button
             aria-label="Card options"
             onClick={(e) => { e.stopPropagation(); setMenuOpen(v => !v); }}
-            style={{
-              background: 'none',
-              border: 'none',
-              cursor: 'pointer',
-              padding: '0 4px',
-              'font-size': '18px',
-              'line-height': '1',
-              color: '#6b7280',
-              'flex-shrink': '0',
-            }}
+            class="bg-transparent border-none cursor-pointer px-1 text-lg leading-none text-gray-500 shrink-0"
           >
             ⋮
           </button>
         </div>
 
         <Show when={subtaskCount() > 0}>
-          <div style={{ 'font-size': '12px', color: '#6b7280', 'margin-top': '4px' }}>
+          <div class="text-xs text-gray-500 mt-1">
             {doneCount()} / {subtaskCount()}
           </div>
         </Show>
@@ -115,38 +97,19 @@ export default function Card(props: CardProps) {
         <Show when={menuOpen()}>
           <div
             role="menu"
-            style={{
-              position: 'absolute',
-              top: '32px',
-              right: '8px',
-              background: 'white',
-              border: '1px solid #e5e7eb',
-              'box-shadow': '0 4px 12px rgba(0,0,0,0.15)',
-              'z-index': '100',
-              'min-width': '120px',
-            }}
+            class="absolute top-8 right-2 bg-white border border-gray-200 shadow-lg z-[100] min-w-[120px]"
           >
             <button
               role="menuitem"
               onClick={(e) => { e.stopPropagation(); handleDeleteClick(); }}
-              style={{
-                display: 'block',
-                width: '100%',
-                padding: '8px 12px',
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                'text-align': 'left',
-                color: '#ef4444',
-                'font-size': '14px',
-              }}
+              class="block w-full px-3 py-2 bg-transparent border-none cursor-pointer text-left text-red-500 text-sm"
             >
               Delete
             </button>
           </div>
           {/* Click outside to close menu */}
           <div
-            style={{ position: 'fixed', inset: '0', 'z-index': '99' }}
+            class="fixed inset-0 z-[99]"
             onClick={(e) => { e.stopPropagation(); setMenuOpen(false); }}
           />
         </Show>
@@ -155,50 +118,29 @@ export default function Card(props: CardProps) {
       <Show when={confirmDelete()}>
         <dialog
           open
-          style={{
-            position: 'fixed',
-            inset: '0',
-            margin: 'auto',
-            padding: '24px',
-            border: '1px solid #e5e7eb',
-            'box-shadow': '0 16px 48px rgba(0,0,0,0.2)',
-            'z-index': '1000',
-            'max-width': '360px',
-            width: '90%',
-          }}
+          class="fixed inset-0 m-auto p-6 border border-gray-200 shadow-2xl z-[1000] max-w-[360px] w-[90%] rounded-xl"
         >
-          <h2 style={{ 'font-size': '16px', 'font-weight': '600', 'margin-bottom': '8px' }}>Delete card?</h2>
-          <p style={{ 'font-size': '14px', color: '#6b7280', 'margin-bottom': '16px' }}>
+          <h2 class="text-base font-semibold mb-2">Delete card?</h2>
+          <p class="text-sm text-gray-500 mb-4">
             This action cannot be undone.
           </p>
-          <div style={{ display: 'flex', gap: '8px', 'justify-content': 'flex-end' }}>
+          <div class="flex gap-2 justify-end">
             <button
               onClick={() => setConfirmDelete(false)}
-              style={{
-                padding: '8px 16px',
-                border: '1px solid #e5e7eb',
-                background: 'white',
-                cursor: 'pointer',
-              }}
+              class="px-4 py-2 border border-gray-200 bg-white cursor-pointer rounded"
             >
               Cancel
             </button>
             <button
               onClick={confirmDeleteCard}
-              style={{
-                padding: '8px 16px',
-                border: 'none',
-                background: '#ef4444',
-                color: 'white',
-                cursor: 'pointer',
-              }}
+              class="px-4 py-2 border-none bg-red-500 text-white cursor-pointer rounded"
             >
               Delete
             </button>
           </div>
         </dialog>
         <div
-          style={{ position: 'fixed', inset: '0', background: 'rgba(0,0,0,0.4)', 'z-index': '999' }}
+          class="fixed inset-0 bg-black/40 z-[999]"
           onClick={() => setConfirmDelete(false)}
         />
       </Show>

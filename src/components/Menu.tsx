@@ -15,12 +15,10 @@ export default function Menu(props: MenuProps) {
   const [nameValue, setNameValue] = createSignal('');
   let navRef: HTMLElement | undefined;
 
-  // Sync name when board name changes
   createEffect(() => {
     setNameValue(board.boardName());
   });
 
-  // Load recent boards when menu opens, track visit
   createEffect(() => {
     if (props.open) {
       trackBoardVisit(props.boardId, board.boardName() || props.boardId);
@@ -28,7 +26,6 @@ export default function Menu(props: MenuProps) {
     }
   });
 
-  // Close on click outside the nav (window-level listener)
   createEffect(() => {
     if (!props.open) return;
 
@@ -37,13 +34,11 @@ export default function Menu(props: MenuProps) {
       const rect = navRef.getBoundingClientRect();
       const x = e.clientX;
       const y = e.clientY;
-      // If click is outside the nav bounding box, close
       if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) {
         props.onClose();
       }
     };
 
-    // Use capture phase so we get the event before it's stopped
     window.addEventListener('click', handleClick, true);
     onCleanup(() => {
       window.removeEventListener('click', handleClick, true);
@@ -78,63 +73,35 @@ export default function Menu(props: MenuProps) {
 
   return (
     <Show when={props.open}>
-      {/* Semi-transparent backdrop (pointer-events disabled so clicks pass through to nav or window listener) */}
+      {/* Semi-transparent backdrop */}
       <div
         aria-hidden="true"
-        style={{
-          position: 'fixed',
-          inset: '0',
-          'z-index': '499',
-          background: 'rgba(0,0,0,0.3)',
-          'pointer-events': 'none',
-        }}
+        class="fixed inset-0 z-[499] bg-black/30 pointer-events-none"
       />
 
-      {/* Nav drawer - slides from left with small gap at edge */}
+      {/* Nav drawer */}
       <nav
         ref={navRef}
-        style={{
-          position: 'fixed',
-          top: '0',
-          left: '8px',
-          bottom: '0',
-          width: '272px',
-          'max-width': 'calc(70vw - 8px)',
-          background: 'white',
-          'z-index': '500',
-          'border-radius': '0 0 0 0',
-          'box-shadow': '4px 0 24px rgba(0,0,0,0.15)',
-          display: 'flex',
-          'flex-direction': 'column',
-          'overflow-y': 'auto',
-          padding: '0',
-        }}
+        class="fixed top-0 left-2 bottom-0 w-[272px] max-w-[calc(70vw-8px)] bg-white z-[500] shadow-[4px_0_24px_rgba(0,0,0,0.15)] flex flex-col overflow-y-auto"
       >
         {/* Header */}
-        <div style={{ padding: '16px', 'border-bottom': '1px solid #e5e7eb', display: 'flex', 'align-items': 'center', 'justify-content': 'space-between' }}>
-          <span style={{ 'font-size': '16px', 'font-weight': '600', color: '#111827' }}>Board Settings</span>
+        <div class="p-4 border-b border-gray-200 flex items-center justify-between">
+          <span class="text-base font-semibold text-gray-900">Board Settings</span>
           <button
             onClick={props.onClose}
             aria-label="Close menu"
-            style={{
-              background: 'none',
-              border: 'none',
-              cursor: 'pointer',
-              'font-size': '20px',
-              color: '#6b7280',
-              padding: '4px',
-            }}
+            class="bg-transparent border-none cursor-pointer text-xl text-gray-500 p-1"
           >
             ✕
           </button>
         </div>
 
-        <div style={{ padding: '16px', display: 'flex', 'flex-direction': 'column', gap: '20px' }}>
+        <div class="p-4 flex flex-col gap-5">
           {/* Board name */}
           <div>
             <label
               for="board-name-input"
-              style={{ display: 'block', 'font-size': '12px', 'font-weight': '500', color: '#6b7280', 'margin-bottom': '4px', 'text-transform': 'uppercase', 'letter-spacing': '0.05em' }}
+              class="block text-xs font-medium text-gray-500 mb-1 uppercase tracking-wide"
             >
               Board Name
             </label>
@@ -147,52 +114,24 @@ export default function Menu(props: MenuProps) {
               onChange={(e) => handleNameChange(e.currentTarget.value)}
               onBlur={(e) => handleNameChange(e.currentTarget.value)}
               placeholder="Untitled board"
-              style={{
-                width: '100%',
-                'box-sizing': 'border-box',
-                padding: '8px 10px',
-                border: '1px solid #e5e7eb',
-                'border-radius': '6px',
-                'font-size': '14px',
-                outline: 'none',
-              }}
+              class="w-full px-[10px] py-2 border border-gray-200 rounded-md text-sm outline-none"
             />
           </div>
 
           {/* Share section */}
           <div>
-            <p style={{ 'font-size': '12px', 'font-weight': '500', color: '#6b7280', 'margin-bottom': '8px', 'margin-top': '0', 'text-transform': 'uppercase', 'letter-spacing': '0.05em' }}>
+            <p class="text-xs font-medium text-gray-500 mb-2 uppercase tracking-wide">
               Share
             </p>
             <button
               onClick={handleShareClick}
-              style={{
-                background: '#3b82f6',
-                color: 'white',
-                border: 'none',
-                'border-radius': '6px',
-                padding: '8px 16px',
-                cursor: 'pointer',
-                'font-size': '14px',
-                'font-weight': '500',
-              }}
+              class="bg-blue-500 text-white border-none rounded-md px-4 py-2 cursor-pointer text-sm font-medium"
             >
               Share
             </button>
             <Show when={showShareUrl()}>
-              <div style={{ 'margin-top': '8px' }}>
-                <output
-                  style={{
-                    display: 'block',
-                    padding: '8px 10px',
-                    background: '#f9fafb',
-                    border: '1px solid #e5e7eb',
-                    'border-radius': '6px',
-                    'font-size': '12px',
-                    color: '#374151',
-                    'word-break': 'break-all',
-                  }}
-                >
+              <div class="mt-2">
+                <output class="block px-[10px] py-2 bg-gray-50 border border-gray-200 rounded-md text-xs text-gray-700 break-all">
                   {shareUrl()}
                 </output>
               </div>
@@ -201,29 +140,23 @@ export default function Menu(props: MenuProps) {
 
           {/* Online users */}
           <div>
-            <p style={{ 'font-size': '12px', 'font-weight': '500', color: '#6b7280', 'margin-bottom': '8px', 'margin-top': '0', 'text-transform': 'uppercase', 'letter-spacing': '0.05em' }}>
+            <p class="text-xs font-medium text-gray-500 mb-2 uppercase tracking-wide">
               Online Users
             </p>
             <ul
               aria-label="Online users"
-              style={{ 'list-style': 'none', margin: '0', padding: '0', display: 'flex', 'flex-direction': 'column', gap: '6px' }}
+              class="list-none m-0 p-0 flex flex-col gap-[6px]"
             >
               <For each={board.onlineUsers}>
                 {(user) => (
-                  <li style={{ display: 'flex', 'align-items': 'center', gap: '8px' }}>
+                  <li class="flex items-center gap-2">
                     <span
                       role="img"
                       aria-label={user.name}
-                      style={{
-                        display: 'inline-block',
-                        width: '28px',
-                        height: '28px',
-                        'border-radius': '50%',
-                        background: user.color,
-                        'flex-shrink': '0',
-                      }}
+                      class="inline-block w-7 h-7 rounded-full shrink-0"
+                      style={{ background: user.color }}
                     />
-                    <span style={{ 'font-size': '13px', color: '#374151' }}>
+                    <span class="text-[13px] text-gray-700">
                       {user.name}
                       {user.id === board.currentUserId ? ' (you)' : ''}
                     </span>
@@ -235,30 +168,20 @@ export default function Menu(props: MenuProps) {
 
           {/* Recent boards */}
           <div>
-            <p style={{ 'font-size': '12px', 'font-weight': '500', color: '#6b7280', 'margin-bottom': '8px', 'margin-top': '0', 'text-transform': 'uppercase', 'letter-spacing': '0.05em' }}>
+            <p class="text-xs font-medium text-gray-500 mb-2 uppercase tracking-wide">
               Your Boards
             </p>
             <ul
               aria-label="Your boards"
-              style={{ 'list-style': 'none', margin: '0', padding: '0', display: 'flex', 'flex-direction': 'column', gap: '4px' }}
+              class="list-none m-0 p-0 flex flex-col gap-1"
             >
               <For each={recentBoards()}>
                 {(storedBoard) => (
-                  <li style={{ display: 'flex', 'align-items': 'center', gap: '4px' }}>
+                  <li class="flex items-center gap-1">
                     <a
                       href={`/${storedBoard.id}`}
                       onClick={props.onClose}
-                      style={{
-                        flex: '1',
-                        'font-size': '13px',
-                        color: '#3b82f6',
-                        'text-decoration': 'none',
-                        padding: '4px 6px',
-                        'border-radius': '4px',
-                        overflow: 'hidden',
-                        'text-overflow': 'ellipsis',
-                        'white-space': 'nowrap',
-                      }}
+                      class="flex-1 text-[13px] text-blue-500 no-underline px-[6px] py-1 rounded overflow-hidden text-ellipsis whitespace-nowrap"
                     >
                       {storedBoard.name && storedBoard.name !== storedBoard.id
                         ? `${storedBoard.name} (${storedBoard.id})`
@@ -267,15 +190,7 @@ export default function Menu(props: MenuProps) {
                     <button
                       aria-label="Forget"
                       onClick={() => handleForget(storedBoard.id)}
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        cursor: 'pointer',
-                        'font-size': '12px',
-                        color: '#9ca3af',
-                        padding: '4px',
-                        'flex-shrink': '0',
-                      }}
+                      class="bg-transparent border-none cursor-pointer text-xs text-gray-400 p-1 shrink-0"
                     >
                       Forget
                     </button>
@@ -284,19 +199,12 @@ export default function Menu(props: MenuProps) {
               </For>
             </ul>
 
-            <div style={{ 'margin-top': '8px' }}>
+            <div class="mt-2">
               <a
                 href={`/${newBoardId}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                style={{
-                  display: 'inline-flex',
-                  'align-items': 'center',
-                  gap: '4px',
-                  'font-size': '13px',
-                  color: '#3b82f6',
-                  'text-decoration': 'none',
-                }}
+                class="inline-flex items-center gap-1 text-[13px] text-blue-500 no-underline"
               >
                 + New board
               </a>
