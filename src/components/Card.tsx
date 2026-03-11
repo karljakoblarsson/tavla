@@ -75,10 +75,8 @@ export default function Card(props: CardProps) {
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
+        class="rounded-md bg-blue-200 border border-pink-300"
         style={{
-          background: 'white',
-          border: '1px solid #e5e7eb',
-          'border-radius': '8px',
           padding: '10px 12px',
           cursor: 'pointer',
           position: 'relative',
@@ -123,7 +121,6 @@ export default function Card(props: CardProps) {
               right: '8px',
               background: 'white',
               border: '1px solid #e5e7eb',
-              'border-radius': '6px',
               'box-shadow': '0 4px 12px rgba(0,0,0,0.15)',
               'z-index': '100',
               'min-width': '120px',
@@ -164,7 +161,6 @@ export default function Card(props: CardProps) {
             margin: 'auto',
             padding: '24px',
             border: '1px solid #e5e7eb',
-            'border-radius': '12px',
             'box-shadow': '0 16px 48px rgba(0,0,0,0.2)',
             'z-index': '1000',
             'max-width': '360px',
@@ -181,7 +177,6 @@ export default function Card(props: CardProps) {
               style={{
                 padding: '8px 16px',
                 border: '1px solid #e5e7eb',
-                'border-radius': '6px',
                 background: 'white',
                 cursor: 'pointer',
               }}
@@ -193,7 +188,6 @@ export default function Card(props: CardProps) {
               style={{
                 padding: '8px 16px',
                 border: 'none',
-                'border-radius': '6px',
                 background: '#ef4444',
                 color: 'white',
                 cursor: 'pointer',

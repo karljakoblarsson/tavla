@@ -1,21 +1,24 @@
+@import url('https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Fira+Sans:ital,wght@0,200;0,400;0,600;0,900;1,200;1,400;1,600;1,900&display=swap');
+
 @import 'tailwindcss';
 
-/*
-  The default border color has changed to `currentcolor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
+@theme {
+  --color-brand: oklch(58.6% 0.253 17.585);
+  --color-brand-light: oklch(78.6% 0.253 17.585);
+  --color-brand-dark: oklch(38.6% 0.253 17.585);
+  --color-black: #222;
+  --color-white: #fafafa;
 
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
-@layer base {
-  *,
-  ::after,
-  ::before,
-  ::backdrop,
-  ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
-  }
+  --spacing: 0.5rem;
+
+  --font-sans: "Fira Sans", sans-serif;
+
+  --font-weight-*: initial;
+  --font-weight-thin: 100;
+  --font-weight-light: 200;
+  --font-weight-normal: 400;
+  --font-weight-bold: 700;
+  --font-weight-black: 900;
 }
 
 html {
@@ -31,7 +34,7 @@ html {
 body {
   background: #f9fafb;
   color: #111827;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: "Fira Sans", -apple-system, sans-serif;
 }
 
 /* Scrollbar for board */

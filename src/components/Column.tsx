@@ -88,6 +88,7 @@ export default function Column(props: ColumnProps) {
       <section
         data-column-id={props.id}
         onKeyDown={(e) => { if (e.key === 'Escape' && addingCard()) cancelAddCard(); }}
+        class="bg-red-400 border-pink-300 border radius-xs"
         style={{
           background: '#f3f4f6',
           'border-radius': '10px',
