@@ -6,6 +6,8 @@ dist
 .vinxi
 app.config.timestamp_*.js
 
+test-results
+
 # Environment
 .env
 .env*.local
