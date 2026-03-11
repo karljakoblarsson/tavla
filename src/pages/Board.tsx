@@ -49,23 +49,23 @@ function BoardContent(props: { boardId: string }) {
     board.tasks.filter(t => t.columnId === columnId);
 
   return (
-    <div class="flex flex-col h-screen overflow-hidden">
+    <div class="flex flex-col h-screen overflow-hidden bg-[#f0f0ef]">
       {/* Header */}
-      <header class="flex items-center gap-3 px-4 py-3 bg-white border-b border-gray-200 shrink-0">
+      <header class="flex items-center gap-2 px-4 py-3 bg-brand shrink-0">
         <button
           aria-label="Menu"
           onClick={() => setMenuOpen(true)}
-          class="bg-transparent border-none cursor-pointer text-xl px-2 py-1 rounded-md text-gray-700"
+          class="bg-transparent border-none cursor-pointer text-white font-black text-xl leading-none px-1 py-0 shrink-0"
         >
           ☰
         </button>
-        <h1 class="text-base font-semibold text-gray-900 flex-1">
+        <h1 class="font-condensed font-black text-white text-lg tracking-tight flex-1 uppercase truncate">
           {board.boardName() || 'Untitled Board'}
         </h1>
       </header>
 
       {/* Board content */}
-      <div class="flex gap-3 p-4 overflow-auto flex-1 items-start">
+      <div class="flex gap-4 px-4 pt-4 pb-4 overflow-auto flex-1 items-start">
         <For each={board.columns}>
           {(col) => (
             <Column
@@ -78,19 +78,19 @@ function BoardContent(props: { boardId: string }) {
         </For>
 
         {/* Add column */}
-        <div class="min-w-[200px]">
+        <div class="min-w-[180px] shrink-0">
           <Show
             when={addingColumn()}
             fallback={
               <button
                 onClick={() => setAddingColumn(true)}
-                class="bg-white/70 border border-dashed border-gray-300 rounded-xl px-4 py-3 cursor-pointer text-gray-500 text-sm whitespace-nowrap"
+                class="bg-transparent border-2 border-dashed border-gray-300 rounded px-3 py-2 cursor-pointer text-gray-400 text-sm whitespace-nowrap hover:border-brand hover:text-brand transition-colors w-full text-left"
               >
                 + Add column
               </button>
             }
           >
-            <div class="bg-white rounded-xl p-3 border border-gray-200 flex flex-col gap-2">
+            <div class="bg-white rounded shadow-sm p-3 flex flex-col gap-2 min-w-[180px]">
               <input
                 aria-label="Column name"
                 value={columnName()}
@@ -98,23 +98,23 @@ function BoardContent(props: { boardId: string }) {
                 onKeyDown={handleColumnKeyDown}
                 placeholder="Column name..."
                 ref={(el) => setTimeout(() => el?.focus(), 0)}
-                class="border border-blue-500 rounded-md px-[10px] py-2 text-sm outline-none"
+                class="border border-gray-200 focus:border-brand rounded px-2 py-1 text-sm outline-none w-full"
               />
-              <div class="flex gap-[6px]">
+              <div class="flex gap-1">
                 <button
                   onClick={handleAddColumn}
                   disabled={!columnName().trim()}
-                  class="flex-1 px-3 py-[6px] border-none rounded-md cursor-pointer text-sm"
+                  class="flex-1 px-2 py-1 rounded border-none cursor-pointer text-sm font-bold"
                   classList={{
-                    'bg-blue-500 text-white': !!columnName().trim(),
-                    'bg-gray-200 text-gray-400 cursor-not-allowed': !columnName().trim(),
+                    'bg-brand text-white': !!columnName().trim(),
+                    'bg-gray-100 text-gray-400 cursor-not-allowed': !columnName().trim(),
                   }}
                 >
                   Add
                 </button>
                 <button
                   onClick={() => { setAddingColumn(false); setColumnName(''); }}
-                  class="px-3 py-[6px] bg-transparent border border-gray-200 rounded-md cursor-pointer text-sm text-gray-500"
+                  class="px-2 py-1 bg-transparent border border-gray-200 rounded text-gray-500 text-sm cursor-pointer"
                 >
                   Cancel
                 </button>

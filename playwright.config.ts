@@ -29,7 +29,7 @@ export default defineConfig({
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  workers: 1,
+  workers: 10,
   reporter: process.env.CI ? 'html' : 'list',
   use: {
     baseURL: `http://localhost:${vitePort}`,

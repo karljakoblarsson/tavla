@@ -73,36 +73,36 @@ export default function Card(props: CardProps) {
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
-        class="relative px-3 py-2 cursor-pointer select-none touch-none bg-white rounded-md border border-gray-200 shadow-sm"
+        class="relative px-4 py-3 cursor-pointer select-none touch-none bg-white rounded border border-gray-200 border-l-4 border-l-brand shadow-sm hover:shadow-md transition-shadow"
       >
         <div class="flex items-start justify-between gap-1">
-          <span class="text-sm font-medium leading-snug flex-1">
+          <span class="font-condensed font-bold text-black text-sm leading-tight flex-1">
             {props.task.title}
           </span>
           <button
             aria-label="Card options"
             onClick={(e) => { e.stopPropagation(); setMenuOpen(v => !v); }}
-            class="bg-transparent border-none cursor-pointer px-1 text-lg leading-none text-gray-500 shrink-0"
+            class="bg-transparent border-none cursor-pointer px-0.5 text-sm leading-none text-gray-400 shrink-0 hover:text-brand"
           >
             ⋮
           </button>
         </div>
 
         <Show when={subtaskCount() > 0}>
-          <div class="text-xs text-gray-500 mt-1">
-            {doneCount()} / {subtaskCount()}
+          <div class="text-xs text-brand font-bold mt-1">
+            {doneCount()}/{subtaskCount()} done
           </div>
         </Show>
 
         <Show when={menuOpen()}>
           <div
             role="menu"
-            class="absolute top-8 right-2 bg-white border border-gray-200 shadow-lg z-[100] min-w-[120px]"
+            class="absolute top-7 right-1 bg-white border border-gray-200 border-l-2 border-l-brand shadow-lg z-[100] min-w-[110px] rounded-sm"
           >
             <button
               role="menuitem"
               onClick={(e) => { e.stopPropagation(); handleDeleteClick(); }}
-              class="block w-full px-3 py-2 bg-transparent border-none cursor-pointer text-left text-red-500 text-sm"
+              class="block w-full px-3 py-2 bg-transparent border-none cursor-pointer text-left text-brand text-sm font-bold hover:bg-brand hover:text-white"
             >
               Delete
             </button>
@@ -118,22 +118,22 @@ export default function Card(props: CardProps) {
       <Show when={confirmDelete()}>
         <dialog
           open
-          class="fixed inset-0 m-auto p-6 border border-gray-200 shadow-2xl z-[1000] max-w-[360px] w-[90%] rounded-xl"
+          class="fixed inset-0 m-auto p-5 bg-white border-l-4 border-l-brand rounded shadow-2xl z-[1000] max-w-sm w-[90%]"
         >
-          <h2 class="text-base font-semibold mb-2">Delete card?</h2>
+          <h2 class="font-condensed font-black text-black text-xl uppercase mb-2">Delete card?</h2>
           <p class="text-sm text-gray-500 mb-4">
             This action cannot be undone.
           </p>
           <div class="flex gap-2 justify-end">
             <button
               onClick={() => setConfirmDelete(false)}
-              class="px-4 py-2 border border-gray-200 bg-white cursor-pointer rounded"
+              class="px-3 py-1 border border-gray-200 rounded bg-white cursor-pointer text-sm text-gray-600"
             >
               Cancel
             </button>
             <button
               onClick={confirmDeleteCard}
-              class="px-4 py-2 border-none bg-red-500 text-white cursor-pointer rounded"
+              class="px-3 py-1 rounded border-none bg-brand text-white cursor-pointer text-sm font-bold"
             >
               Delete
             </button>

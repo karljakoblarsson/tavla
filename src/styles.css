@@ -9,9 +9,10 @@
   --color-black: #222;
   --color-white: #fafafa;
 
-  --spacing: 0.5rem;
+  /* --spacing: 0.5rem; */
 
   --font-sans: "Fira Sans", sans-serif;
+  --font-condensed: "Fira Sans Condensed", sans-serif;
 
   --font-weight-*: initial;
   --font-weight-thin: 100;
@@ -27,13 +28,11 @@ html {
 
 * {
   box-sizing: border-box;
-  margin: 0;
-  padding: 0;
 }
 
 body {
-  background: #f9fafb;
-  color: #111827;
+  background: #f0f0ef;
+  color: #222;
   font-family: "Fira Sans", -apple-system, sans-serif;
 }
 
