@@ -73,7 +73,7 @@ export default function Card(props: CardProps) {
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
-        class="relative px-4 py-3 cursor-pointer select-none touch-none bg-white rounded border border-gray-200 border-l-4 border-l-brand shadow-sm hover:shadow-md transition-shadow"
+        class="relative px-3 py-2 cursor-pointer select-none touch-none bg-white rounded border border-gray-200 border-l-4 border-l-brand shadow-sm hover:shadow-md transition-shadow"
       >
         <div class="flex items-start justify-between gap-1">
           <span class="font-condensed font-bold text-black text-sm leading-tight flex-1">

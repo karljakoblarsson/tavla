@@ -51,7 +51,7 @@ function BoardContent(props: { boardId: string }) {
   return (
     <div class="flex flex-col h-screen overflow-hidden bg-[#f0f0ef]">
       {/* Header */}
-      <header class="flex items-center gap-2 px-4 py-3 bg-brand shrink-0">
+      <header class="flex items-center gap-2 px-3 py-2 bg-brand shrink-0">
         <button
           aria-label="Menu"
           onClick={() => setMenuOpen(true)}
@@ -65,7 +65,7 @@ function BoardContent(props: { boardId: string }) {
       </header>
 
       {/* Board content */}
-      <div class="flex gap-4 px-4 pt-4 pb-4 overflow-auto flex-1 items-start">
+      <div class="flex gap-3 px-3 pt-3 pb-3 overflow-auto flex-1 items-start">
         <For each={board.columns}>
           {(col) => (
             <Column

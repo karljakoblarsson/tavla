@@ -87,10 +87,10 @@ export default function Column(props: ColumnProps) {
       <section
         data-column-id={props.id}
         onKeyDown={(e) => { if (e.key === 'Escape' && addingCard()) cancelAddCard(); }}
-        class="bg-white rounded shadow-sm w-[300px] min-w-[300px] flex flex-col max-h-[calc(100vh-60px)] overflow-hidden"
+        class="bg-white rounded shadow-sm w-[280px] min-w-[280px] flex flex-col max-h-[calc(100vh-52px)] overflow-hidden"
       >
         {/* Column header */}
-        <div class="flex items-center justify-between gap-2 px-4 pt-4 pb-2 shrink-0">
+        <div class="flex items-center justify-between gap-2 px-3 pt-3 pb-2 shrink-0">
           <Show
             when={renaming()}
             fallback={
@@ -151,10 +151,10 @@ export default function Column(props: ColumnProps) {
         </div>
 
         {/* Divider */}
-        <div class="h-[2px] bg-brand/20 mx-4 mb-3 shrink-0" />
+        <div class="h-[2px] bg-brand/20 mx-3 mb-2 shrink-0" />
 
         {/* Cards */}
-        <div class="flex-1 overflow-y-auto px-4 flex flex-col gap-2 pb-3">
+        <div class="flex-1 overflow-y-auto px-3 flex flex-col gap-2 pb-2">
           <For each={sortedTasks()}>
             {(task) => <Card task={task} boardId={props.boardId} />}
           </For>
@@ -165,14 +165,14 @@ export default function Column(props: ColumnProps) {
             fallback={
               <button
                 onClick={startAddCard}
-                class="bg-transparent border-2 border-dashed border-gray-200 rounded px-3 py-3 cursor-pointer text-gray-400 text-sm text-left hover:border-brand hover:text-brand transition-colors mt-2"
+                class="bg-transparent border-2 border-dashed border-gray-200 rounded px-3 py-2 cursor-pointer text-gray-400 text-sm text-left hover:border-brand hover:text-brand transition-colors mt-1 mb-1"
               >
                 + Add card
               </button>
             }
           >
             <div
-              class="flex flex-col gap-2 mt-2 mb-2"
+              class="flex flex-col gap-2 mt-1 mb-1"
               onKeyDown={(e) => { if (e.key === 'Escape') cancelAddCard(); }}
             >
               <input
