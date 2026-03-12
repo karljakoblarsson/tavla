@@ -1,6 +1,6 @@
 import { createSignal, Show, For, createEffect, onCleanup } from 'solid-js';
 import { useParams, useNavigate } from '@tanstack/solid-router';
-import { marked } from 'marked';
+import { renderMarkdown, toggleMarkdownCheckbox } from '../lib/markdown';
 import { useBoard } from '../store/context';
 import { Task } from '../store/types';
 
@@ -24,8 +24,24 @@ function TaskDetailContent(props: { boardId: string; taskId: string }) {
   const descHtml = () => {
     const val = descValue();
     if (!val.trim()) return '';
-    return marked(val) as string;
+    return renderMarkdown(val);
   };
+
+  function handleDescPreviewClick(e: MouseEvent) {
+    const target = e.target as HTMLElement;
+    if (target.tagName === 'INPUT' && (target as HTMLInputElement).type === 'checkbox') {
+      e.preventDefault();
+      const allCheckboxes = (e.currentTarget as HTMLElement).querySelectorAll('input[type="checkbox"]');
+      const idx = Array.from(allCheckboxes).indexOf(target as HTMLInputElement);
+      if (idx >= 0) {
+        const newDesc = toggleMarkdownCheckbox(descValue(), idx);
+        setDescValue(newDesc);
+        board.updateTask(props.taskId, { description: newDesc });
+      }
+      return;
+    }
+    setEditingDesc(true);
+  }
 
   // Subtask drag state
   const [dragIndex, setDragIndex] = createSignal<number | null>(null);
@@ -208,8 +224,8 @@ function TaskDetailContent(props: { boardId: string; taskId: string }) {
                     when={editingDesc() || !descValue().trim()}
                     fallback={
                       <div
-                        onClick={() => setEditingDesc(true)}
-                        class="prose prose-sm max-w-none px-2 py-2 border border-gray-200 rounded text-sm text-black cursor-text min-h-[4rem] [&_p]:my-1 [&_ul]:my-1 [&_ol]:my-1 [&_li]:my-0.5 [&_h1]:text-base [&_h2]:text-sm [&_h3]:text-sm [&_strong]:font-bold [&_code]:bg-gray-100 [&_code]:px-1 [&_code]:rounded [&_a]:text-brand"
+                        onClick={handleDescPreviewClick}
+                        class="prose prose-sm max-w-none px-2 py-2 border border-gray-200 rounded text-sm text-black cursor-text min-h-[4rem] [&_p]:my-1 [&_ul]:my-1 [&_ol]:my-1 [&_li]:my-0.5 [&_h1]:text-base [&_h2]:text-sm [&_h3]:text-sm [&_strong]:font-bold [&_code]:bg-gray-100 [&_code]:px-1 [&_code]:rounded [&_a]:text-brand [&_img]:max-w-full [&_img]:rounded [&_img]:my-2"
                         innerHTML={descHtml()}
                       />
                     }

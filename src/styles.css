@@ -4,8 +4,18 @@
 
 @theme {
   --color-brand: oklch(58.6% 0.253 17.585);
-  --color-brand-light: oklch(78.6% 0.253 17.585);
-  --color-brand-dark: oklch(38.6% 0.253 17.585);
+  --color-brand-50: oklch(97% 0.02 17.585);
+  --color-brand-100: oklch(93% 0.04 17.585);
+  --color-brand-200: oklch(87% 0.09 17.585);
+  --color-brand-300: oklch(78% 0.16 17.585);
+  --color-brand-400: oklch(68% 0.22 17.585);
+  --color-brand-500: oklch(58.6% 0.253 17.585);
+  --color-brand-600: oklch(49% 0.24 17.585);
+  --color-brand-700: oklch(40% 0.21 17.585);
+  --color-brand-800: oklch(30% 0.16 17.585);
+  --color-brand-900: oklch(22% 0.10 17.585);
+  --color-brand-light: oklch(78% 0.16 17.585);
+  --color-brand-dark: oklch(40% 0.21 17.585);
   --color-black: #222;
   --color-white: #fafafa;
 

@@ -1,8 +1,9 @@
-import { Show } from 'solid-js';
+import { Show, For } from 'solid-js';
 import { useNavigate } from '@tanstack/solid-router';
 import { Task } from '../store/types';
 import { useBoard } from '../store/context';
 import { startDrag, startTouchDrag, updateTouchDrag, endTouchDrag, isDragging, dragTaskId } from './dragState';
+import { showSubtasksOnCards } from '../store/settings';
 
 interface CardProps {
   task: Task;
@@ -20,6 +21,7 @@ export default function Card(props: CardProps) {
     if (isDragging()) return;
     const target = e.target as HTMLElement;
     if (target.closest('button')) return;
+    if (target.closest('input[type="checkbox"]')) return;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (navigate as any)({ to: '/$boardId/task/$taskId', params: { boardId: props.boardId, taskId: props.task.id } });
   }
@@ -64,7 +66,7 @@ export default function Card(props: CardProps) {
       onTouchEnd={handleTouchEnd}
       class="relative cursor-pointer select-none touch-none rounded border-2 transition-all"
       classList={{
-        'px-3 py-2 bg-white border-gray-200 border-l-4 border-l-brand shadow-sm hover:shadow-md': !isBeingDragged(),
+        'px-3 py-2 bg-white border-gray-200 border-l-4 border-l-brand-300 shadow-sm hover:shadow-md': !isBeingDragged(),
         'h-10 border-dashed border-gray-300 bg-gray-100 shadow-none pointer-events-none': isBeingDragged(),
       }}
     >
@@ -76,9 +78,38 @@ export default function Card(props: CardProps) {
         </div>
 
         <Show when={subtaskCount() > 0}>
-          <div class="text-xs text-brand font-bold mt-1">
-            {doneCount()}/{subtaskCount()} done
-          </div>
+          <Show
+            when={showSubtasksOnCards()}
+            fallback={
+              <div class="text-xs text-brand-400 font-bold mt-1">
+                {doneCount()}/{subtaskCount()} done
+              </div>
+            }
+          >
+            <ul class="mt-1.5 flex flex-col gap-0.5 list-none p-0 m-0">
+              <For each={props.task.subtasks}>
+                {(subtask) => (
+                  <li class="flex items-center gap-1.5">
+                    <input
+                      type="checkbox"
+                      aria-label={subtask.label}
+                      checked={subtask.done}
+                      onChange={(e) => {
+                        e.stopPropagation();
+                        board.updateSubtask(props.task.id, subtask.id, { done: e.currentTarget.checked });
+                      }}
+                      onMouseDown={(e) => e.stopPropagation()}
+                      onClick={(e) => e.stopPropagation()}
+                      class="w-3.5 h-3.5 shrink-0 accent-brand cursor-pointer"
+                    />
+                    <span class={`text-xs font-condensed leading-tight ${subtask.done ? 'line-through text-gray-400' : 'text-gray-600'}`}>
+                      {subtask.label}
+                    </span>
+                  </li>
+                )}
+              </For>
+            </ul>
+          </Show>
         </Show>
       </Show>
     </article>

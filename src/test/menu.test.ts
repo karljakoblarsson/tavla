@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { generateBoardId, gotoBoard, openMenu, onlineUsers } from './helpers.js';
+import { generateBoardId, gotoBoard, openMenu, onlineUsers, addCard, openCardDetail, addSubtask, card } from './helpers.js';
 
 // ---------------------------------------------------------------------------
 // Menu — Share and Online Users
@@ -114,6 +114,57 @@ test.describe('Responsive UI - Desktop', () => {
     await gotoBoard(page, generateBoardId());
     await expect(page.locator('section').first()).toBeVisible();
     await expect(page.locator('section').last()).toBeVisible();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Menu — Subtask list setting
+// ---------------------------------------------------------------------------
+
+test.describe('Menu — Subtask list setting', () => {
+  test('list subtasks on cards toggle is visible in menu', async ({ page }) => {
+    await gotoBoard(page, generateBoardId());
+    await openMenu(page);
+    await expect(page.getByRole('checkbox', { name: /list subtasks on cards/i })).toBeVisible();
+  });
+
+  test('enabling list subtasks shows subtask checkboxes on cards', async ({ page }) => {
+    await gotoBoard(page, generateBoardId());
+    await addCard(page, 'Card with subs');
+    await openCardDetail(page, 'Card with subs');
+    await addSubtask(page, 'Sub A');
+    await addSubtask(page, 'Sub B');
+    await page.goBack();
+
+    await openMenu(page);
+    await page.getByRole('checkbox', { name: /list subtasks on cards/i }).check();
+    await page.mouse.click(5, page.viewportSize()!.height / 2);
+
+    const cardEl = page.getByRole('article').filter({ hasText: 'Card with subs' });
+    await expect(cardEl.getByRole('checkbox', { name: 'Sub A' })).toBeVisible();
+    await expect(cardEl.getByRole('checkbox', { name: 'Sub B' })).toBeVisible();
+  });
+
+  test('subtask can be checked from card view and persists in detail', async ({ page }) => {
+    await gotoBoard(page, generateBoardId());
+    await addCard(page, 'Card for check');
+    await openCardDetail(page, 'Card for check');
+    await addSubtask(page, 'Check from card');
+    await page.goBack();
+
+    await openMenu(page);
+    await page.getByRole('checkbox', { name: /list subtasks on cards/i }).check();
+    await page.mouse.click(5, page.viewportSize()!.height / 2);
+
+    const cardEl = page.getByRole('article').filter({ hasText: 'Card for check' });
+    await cardEl.getByRole('checkbox', { name: 'Check from card' }).check();
+    await expect(cardEl.getByRole('checkbox', { name: 'Check from card' })).toBeChecked();
+
+    // Verify it persists in detail view
+    await card(page, 'Card for check').click();
+    await page.waitForURL(/\/task\//);
+    // In detail view, scope to the subtasks list to avoid ambiguity
+    await expect(page.getByRole('list', { name: /subtasks/i }).getByRole('checkbox', { name: 'Check from card' })).toBeChecked();
   });
 });
 

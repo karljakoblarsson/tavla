@@ -50,7 +50,14 @@ function BoardContent(props: { boardId: string }) {
     board.tasks.filter(t => t.columnId === columnId);
 
   return (
-    <div class="flex flex-col h-screen overflow-hidden bg-[#f0f0ef]">
+    <div
+      class="flex flex-col h-screen overflow-hidden"
+      style={{
+        'background-color': '#f0f0ef',
+        'background-image': 'radial-gradient(circle, rgba(0,0,0,0.10) 1px, transparent 1px)',
+        'background-size': '22px 22px',
+      }}
+    >
       {/* Header */}
       <header class="flex items-center gap-2 px-3 py-2 bg-brand shrink-0">
         <button

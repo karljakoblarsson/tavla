@@ -90,6 +90,24 @@ test.describe('Cards - Description', () => {
     await page.getByRole('button', { name: /^edit$/i }).click();
     await expect(page.getByRole('textbox', { name: /description/i })).toHaveValue('Persisted description');
   });
+
+  test('description supports interactive markdown checkboxes', async ({ page }) => {
+    await setCardDescription(page, '- [ ] Todo item\n- [x] Done item');
+    // After setCardDescription blurs and goes to preview mode
+    // Note: no subtasks in this test context, so all checkboxes are from description
+    await expect(page.locator('input[type="checkbox"]').nth(0)).not.toBeChecked();
+    await expect(page.locator('input[type="checkbox"]').nth(1)).toBeChecked();
+  });
+
+  test('clicking a description checkbox toggles it', async ({ page }) => {
+    await setCardDescription(page, '- [ ] Toggle this');
+    await page.locator('input[type="checkbox"]').first().check();
+    // Switch to edit mode to verify the source changed
+    await page.getByRole('button', { name: /^edit$/i }).click();
+    await expect(page.getByRole('textbox', { name: /description/i })).toHaveValue(
+      /- \[x\] Toggle this/
+    );
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -140,5 +158,31 @@ test.describe('Cards - Subtasks', () => {
     await page.goBack();
     // Card shows progress like "1 / 2" or "1/2"
     await expect(page.getByRole('article').filter({ hasText: 'Card with subtasks' })).toContainText('1');
+  });
+
+  test('drag to reorder subtasks changes order', async ({ page }) => {
+    await addSubtask(page, 'Alpha');
+    await addSubtask(page, 'Beta');
+    await addSubtask(page, 'Gamma');
+
+    // Simulate HTML5 drag events to reorder subtasks
+    // Playwright's mouse-based drag doesn't trigger HTML5 drag events,
+    // so we dispatch them manually via evaluate
+    await page.evaluate(() => {
+      const list = document.querySelector('[aria-label="Subtasks"]')!;
+      const items = list.querySelectorAll('li');
+      const source = items[0]; // Alpha
+      const target = items[2]; // Gamma
+
+      source.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true }));
+      target.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true }));
+      target.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true }));
+      source.dispatchEvent(new DragEvent('dragend', { bubbles: true, cancelable: true }));
+    });
+
+    // Alpha should now be before Gamma but after Beta
+    await expect(subtasks(page).nth(0)).toContainText('Beta', { timeout: 5000 });
+    await expect(subtasks(page).nth(1)).toContainText('Alpha', { timeout: 2000 });
+    await expect(subtasks(page).nth(2)).toContainText('Gamma', { timeout: 2000 });
   });
 });

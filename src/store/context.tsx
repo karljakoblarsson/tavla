@@ -169,7 +169,8 @@ export const BoardProvider: ParentComponent<{ boardId: string }> = (props) => {
       if (!task) return;
       const subtasks = [...task.subtasks];
       const [moved] = subtasks.splice(fromIndex, 1);
-      subtasks.splice(toIndex, 0, moved);
+      const insertAt = fromIndex < toIndex ? toIndex - 1 : toIndex;
+      subtasks.splice(insertAt, 0, moved);
       store.tasks.set(taskId, { ...task, subtasks });
     },
 

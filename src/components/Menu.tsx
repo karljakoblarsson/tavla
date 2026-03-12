@@ -1,6 +1,7 @@
 import { createSignal, Show, For, createEffect, onCleanup } from 'solid-js';
 import { useBoard } from '../store/context';
 import { getVisibleBoards, updateBoardName, forgetBoard, createNewBoardId, trackBoardVisit, StoredBoard } from '../store/boardStorage';
+import { showSubtasksOnCards, setShowSubtasksOnCards } from '../store/settings';
 
 interface MenuProps {
   open: boolean;
@@ -137,6 +138,21 @@ export default function Menu(props: MenuProps) {
             >
               {copied() ? 'Copied!' : 'Copy link'}
             </button>
+          </div>
+
+          {/* Card display settings */}
+          <div class="px-4 py-3">
+            <p class="text-xs font-black text-brand mb-2 uppercase tracking-widest">Card Display</p>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                aria-label="List subtasks on cards"
+                checked={showSubtasksOnCards()}
+                onChange={(e) => setShowSubtasksOnCards(e.currentTarget.checked)}
+                class="w-4 h-4 accent-brand cursor-pointer"
+              />
+              <span class="text-sm text-gray-700">List subtasks on cards</span>
+            </label>
           </div>
 
           {/* Manage columns */}
