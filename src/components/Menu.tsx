@@ -1,6 +1,7 @@
 import { createSignal, Show, For, createEffect, onCleanup } from 'solid-js';
 import { useBoard } from '../store/context';
 import { getVisibleBoards, updateBoardName, forgetBoard, createNewBoardId, trackBoardVisit, StoredBoard } from '../store/boardStorage';
+import { parseTrelloExport } from '../utils/importTrello';
 import { showSubtasksOnCards, setShowSubtasksOnCards } from '../store/settings';
 
 interface MenuProps {
@@ -71,6 +72,56 @@ export default function Menu(props: MenuProps) {
   }
 
   const newBoardId = createNewBoardId();
+  let fileInputRef: HTMLInputElement | undefined;
+
+  function handleTrelloImport(e: Event) {
+    const file = (e.currentTarget as HTMLInputElement).files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const json = JSON.parse(reader.result as string);
+        const imported = parseTrelloExport(json);
+
+        // Clear existing columns/tasks and replace with imported data
+        board.setBoardName(imported.name);
+        updateBoardName(props.boardId, imported.name);
+
+        // Add columns
+        const addedColumnIds: string[] = [];
+        for (const col of imported.columns) {
+          const id = board.addColumn(col.name);
+          addedColumnIds.push(id);
+        }
+
+        // Map imported column index → real column id
+        const colIndexToId = new Map<string, string>();
+        imported.columns.forEach((col, i) => {
+          colIndexToId.set(col.id, addedColumnIds[i]);
+        });
+
+        // Add tasks
+        for (const task of imported.tasks) {
+          const realColumnId = colIndexToId.get(task.columnId);
+          if (!realColumnId) continue;
+          const id = board.addTask(task.title, realColumnId);
+          if (task.description || task.subtasks.length > 0) {
+            board.updateTask(id, {
+              description: task.description,
+              subtasks: task.subtasks,
+            });
+          }
+        }
+
+        props.onClose();
+      } catch {
+        alert('Failed to import Trello file. Make sure it is a valid Trello JSON export.');
+      }
+      // Reset input so same file can be re-imported
+      if (fileInputRef) fileInputRef.value = '';
+    };
+    reader.readAsText(file);
+  }
 
   return (
     <Show when={props.open}>
@@ -227,7 +278,7 @@ export default function Menu(props: MenuProps) {
               </For>
             </ul>
 
-            <div class="mt-3">
+            <div class="mt-3 flex flex-col gap-2">
               <a
                 href={`/${newBoardId}`}
                 target="_blank"
@@ -236,6 +287,19 @@ export default function Menu(props: MenuProps) {
               >
                 + New board
               </a>
+              <button
+                onClick={() => fileInputRef?.click()}
+                class="inline-flex items-center gap-1 text-sm text-brand bg-transparent border-none cursor-pointer p-0 font-bold hover:text-brand-dark text-left"
+              >
+                + Import from Trello
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".json,application/json"
+                class="hidden"
+                onChange={handleTrelloImport}
+              />
             </div>
           </div>
         </div>
