@@ -22,11 +22,13 @@ interface BoardContextValue {
   addSubtask: (taskId: string, label: string) => void;
   updateSubtask: (taskId: string, subtaskId: string, updates: Partial<Subtask>) => void;
   removeSubtask: (taskId: string, subtaskId: string) => void;
+  reorderSubtasks: (taskId: string, fromIndex: number, toIndex: number) => void;
 
   // Column actions
   addColumn: (name: string) => string;
   updateColumn: (id: string, updates: Partial<BoardColumn>) => void;
   removeColumn: (id: string) => void;
+  reorderColumns: (ids: string[]) => void;
 
   // Meta actions
   setBoardName: (name: string) => void;
@@ -162,9 +164,19 @@ export const BoardProvider: ParentComponent<{ boardId: string }> = (props) => {
       store.tasks.set(taskId, { ...task, subtasks });
     },
 
+    reorderSubtasks(taskId: string, fromIndex: number, toIndex: number): void {
+      const task = store.tasks.get(taskId);
+      if (!task) return;
+      const subtasks = [...task.subtasks];
+      const [moved] = subtasks.splice(fromIndex, 1);
+      subtasks.splice(toIndex, 0, moved);
+      store.tasks.set(taskId, { ...task, subtasks });
+    },
+
     addColumn: store.addColumn.bind(store),
     updateColumn: store.updateColumn.bind(store),
     removeColumn: store.removeColumn.bind(store),
+    reorderColumns: store.reorderColumns.bind(store),
 
     setBoardName: store.setBoardName.bind(store),
   };

@@ -80,23 +80,20 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // For same-origin assets, cache-first then network
+  // For same-origin assets, network-first then cache fallback
   if (url.origin === self.location.origin) {
     e.respondWith(
-      caches.match(e.request, { ignoreVary: true }).then(async cached => {
-        if (cached) return cached;
-
-        try {
-          const response = await fetch(e.request);
-          if (response.ok) {
-            const clone = response.clone();
-            const cache = await caches.open(CACHE);
-            await cache.put(e.request, clone);
-          }
-          return response;
-        } catch {
-          return new Response('', { status: 504 });
+      fetch(e.request).then(async response => {
+        if (response.ok) {
+          const clone = response.clone();
+          const cache = await caches.open(CACHE);
+          await cache.put(e.request, clone);
         }
+        return response;
+      }).catch(async () => {
+        const cached = await caches.match(e.request, { ignoreVary: true });
+        if (cached) return cached;
+        return new Response('', { status: 504 });
       })
     );
     return;

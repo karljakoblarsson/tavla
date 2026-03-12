@@ -10,7 +10,8 @@ import {
 import './styles.css';
 import { registerSW } from './sw-register';
 import BoardPage from './pages/Board';
-import TaskDetailPage from './pages/TaskDetail';
+import TaskDetailModal from './pages/TaskDetail';
+import ColumnsModal from './pages/Columns';
 import { getOrCreateDefaultBoardId } from './store/boardStorage';
 
 registerSW();
@@ -36,15 +37,20 @@ const boardRoute = createRoute({
 });
 
 const taskDetailRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/$boardId/task/$taskId',
-  component: TaskDetailPage,
+  getParentRoute: () => boardRoute,
+  path: '/task/$taskId',
+  component: TaskDetailModal,
+});
+
+const columnsRoute = createRoute({
+  getParentRoute: () => boardRoute,
+  path: '/columns',
+  component: ColumnsModal,
 });
 
 const routeTree = rootRoute.addChildren([
   indexRoute,
-  boardRoute,
-  taskDetailRoute,
+  boardRoute.addChildren([taskDetailRoute, columnsRoute]),
 ]);
 
 const router = createRouter({

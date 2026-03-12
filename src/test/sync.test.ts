@@ -56,7 +56,10 @@ test.describe('Multi-client Sync', () => {
     await setCardDescription(A.page, 'Synced description');
 
     await openCardDetail(B.page, 'Desc sync card');
-    await expect(B.page.getByRole('textbox', { name: /description/i })).toHaveValue('Synced description', { timeout: 10000 });
+    // Wait for description to sync, then switch to edit mode to verify the value
+    await B.page.getByRole('button', { name: /^edit$/i }).waitFor({ timeout: 10000 });
+    await B.page.getByRole('button', { name: /^edit$/i }).click();
+    await expect(B.page.getByRole('textbox', { name: /description/i })).toHaveValue('Synced description');
 
     await A.context.close();
     await B.context.close();

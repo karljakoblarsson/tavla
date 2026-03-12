@@ -14,6 +14,7 @@
     "@tailwindcss/vite": "^4.2.1",
     "@tanstack/solid-router": "^1.131.35",
     "@tanstack/solid-router-devtools": "^1.131.35",
+    "marked": "^17.0.4",
     "redaxios": "^0.5.1",
     "solid-js": "^1.9.9",
     "tailwindcss": "^4.1.13",

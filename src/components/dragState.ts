@@ -6,6 +6,12 @@ export const [dragTitle, setDragTitle] = createSignal('');
 export const [dragTaskId, setDragTaskId] = createSignal<string | null>(null);
 export const [dragColumnId, setDragColumnId] = createSignal<string | null>(null);
 
+export interface DropTarget {
+  columnId: string;
+  beforeTaskId: string | null; // null = drop at end of column
+}
+export const [dropTarget, setDropTarget] = createSignal<DropTarget | null>(null);
+
 interface DragState {
   taskId: string;
   columnId: string;
@@ -57,6 +63,7 @@ export function startDrag(
     }
     if (currentDrag.active) {
       setGhostPos({ x: ev.clientX, y: ev.clientY });
+      setDropTarget(calcDropTarget(ev.clientX, ev.clientY));
     }
   };
 
@@ -105,6 +112,7 @@ export function updateTouchDrag(touch: Touch) {
   }
   if (currentDrag.active) {
     setGhostPos({ x: touch.clientX, y: touch.clientY });
+    setDropTarget(calcDropTarget(touch.clientX, touch.clientY));
   }
 }
 
@@ -120,41 +128,30 @@ function endDrag() {
   setIsDragging(false);
   setDragTaskId(null);
   setDragColumnId(null);
+  setDropTarget(null);
 }
 
 /**
  * Find the column section that best matches the drop position (x, y).
- * Handles coordinates outside the viewport by using scroll-adjusted rects.
+ * Uses bounding rect checks to avoid any DOM mutations during drag events.
  */
 function findTargetSection(x: number, y: number): Element | null {
-  // First try direct hit test (works for in-viewport elements)
-  const ghost = document.querySelector('[aria-label="Drag preview"]') as HTMLElement | null;
-  if (ghost) ghost.style.display = 'none';
-
-  let el = document.elementFromPoint(x, y);
-
-  if (ghost) ghost.style.display = '';
-
-  if (el) {
-    const section = el.closest('section[data-column-id]');
-    if (section) return section;
-  }
-
-  // Fallback: iterate all sections and find the closest by bounding rect
-  // This handles touch drags where coordinates may be outside viewport
   const sections = Array.from(document.querySelectorAll('section[data-column-id]'));
   if (sections.length === 0) return null;
 
-  let closestSection: Element | null = null;
-  let closestDist = Infinity;
-
+  // First: find a section whose rect contains (x, y)
   for (const section of sections) {
     const rect = section.getBoundingClientRect();
-    // Check if x,y is within the section's rect (including off-screen)
     if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
       return section;
     }
-    // Calculate distance to center of section
+  }
+
+  // Fallback: closest section by center distance (handles out-of-bounds touch coords)
+  let closestSection: Element | null = null;
+  let closestDist = Infinity;
+  for (const section of sections) {
+    const rect = section.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
     const dist = Math.sqrt((x - cx) ** 2 + (y - cy) ** 2);
@@ -163,50 +160,56 @@ function findTargetSection(x: number, y: number): Element | null {
       closestSection = section;
     }
   }
-
   return closestSection;
+}
+
+function calcDropTarget(x: number, y: number): DropTarget | null {
+  if (!currentDrag) return null;
+
+  const section = findTargetSection(x, y);
+  if (!section) return null;
+
+  const targetColumnId = section.getAttribute('data-column-id');
+  if (!targetColumnId) return null;
+
+  const articles = Array.from(section.querySelectorAll('article[data-task-id]'));
+  let beforeTaskId: string | null = null;
+
+  for (const article of articles) {
+    if (article.getAttribute('data-task-id') === currentDrag.taskId) continue;
+    const rect = article.getBoundingClientRect();
+    if (y <= rect.top + rect.height / 2) {
+      beforeTaskId = article.getAttribute('data-task-id');
+      break;
+    }
+  }
+
+  return { columnId: targetColumnId, beforeTaskId };
 }
 
 function handleDrop(x: number, y: number, moveTask: MoveTaskFn) {
   if (!currentDrag) return;
 
-  const section = findTargetSection(x, y);
+  const target = calcDropTarget(x, y);
+  if (!target) return;
+
+  const section = document.querySelector(`section[data-column-id="${target.columnId}"]`);
   if (!section) return;
 
-  // Get column id from data attribute
-  const targetColumnId = section.getAttribute('data-column-id');
-  if (!targetColumnId) return;
-
-  // Find nearest article (card) to determine insertion position
   const articles = Array.from(section.querySelectorAll('article[data-task-id]'));
-
-  let targetOrder: number | undefined;
+  let targetOrder: number;
 
   if (articles.length === 0) {
     targetOrder = 0;
+  } else if (target.beforeTaskId) {
+    const insertBefore = section.querySelector(`article[data-task-id="${target.beforeTaskId}"]`);
+    const beforeOrder = parseFloat(insertBefore?.getAttribute('data-order') || '0');
+    targetOrder = beforeOrder - 0.5;
   } else {
-    // Find where to insert based on y coordinate relative to cards
-    // Skip the card being dragged when finding insertion point
-    let insertBefore: Element | null = null;
-    for (const article of articles) {
-      if (article.getAttribute('data-task-id') === currentDrag.taskId) continue;
-      const rect = article.getBoundingClientRect();
-      const midY = rect.top + rect.height / 2;
-      if (y <= midY) {
-        insertBefore = article;
-        break;
-      }
-    }
-
-    if (insertBefore) {
-      const beforeOrder = parseFloat(insertBefore.getAttribute('data-order') || '0');
-      targetOrder = beforeOrder - 0.5;
-    } else {
-      const lastArticle = articles[articles.length - 1];
-      const lastOrder = parseFloat(lastArticle.getAttribute('data-order') || '0');
-      targetOrder = lastOrder + 1;
-    }
+    const lastArticle = articles[articles.length - 1];
+    const lastOrder = parseFloat(lastArticle.getAttribute('data-order') || '0');
+    targetOrder = lastOrder + 1;
   }
 
-  moveTask(currentDrag.taskId, targetColumnId, targetOrder);
+  moveTask(currentDrag.taskId, target.columnId, targetOrder);
 }

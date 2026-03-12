@@ -1,5 +1,5 @@
 import { createSignal, Show, For } from 'solid-js';
-import { useParams } from '@tanstack/solid-router';
+import { useParams, Outlet } from '@tanstack/solid-router';
 import { BoardProvider, useBoard } from '../store/context';
 import { trackBoardVisit } from '../store/boardStorage';
 import Column from '../components/Column';
@@ -14,6 +14,7 @@ export default function BoardPage() {
   return (
     <BoardProvider boardId={boardId}>
       <BoardContent boardId={boardId} />
+      <Outlet />
     </BoardProvider>
   );
 }

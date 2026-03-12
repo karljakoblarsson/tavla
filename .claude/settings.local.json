@@ -6,7 +6,9 @@
       "Bash(bunx tsc:*)",
       "Bash(bun run:*)",
       "Bash(timeout 90 bun run test 2>&1; echo \"EXIT: $?\")",
-      "Bash(npx playwright:*)"
+      "Bash(npx playwright:*)",
+      "Bash(npx tsc:*)",
+      "Bash(bun add:*)"
     ]
   }
 }

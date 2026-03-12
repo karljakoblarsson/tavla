@@ -11,7 +11,7 @@ interface MenuProps {
 export default function Menu(props: MenuProps) {
   const board = useBoard();
   const [recentBoards, setRecentBoards] = createSignal<StoredBoard[]>([]);
-  const [showShareUrl, setShowShareUrl] = createSignal(false);
+  const [copied, setCopied] = createSignal(false);
   const [nameValue, setNameValue] = createSignal('');
   let navRef: HTMLElement | undefined;
 
@@ -47,11 +47,11 @@ export default function Menu(props: MenuProps) {
 
   const shareUrl = () => `${window.location.origin}/${props.boardId}`;
 
-  function handleShareClick() {
-    const url = shareUrl();
-    setShowShareUrl(true);
+  function handleCopyClick() {
     try {
-      navigator.clipboard.writeText(url);
+      navigator.clipboard.writeText(shareUrl());
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
     } catch {
       // ignore clipboard errors
     }
@@ -82,7 +82,7 @@ export default function Menu(props: MenuProps) {
       {/* Nav drawer */}
       <nav
         ref={navRef}
-        class="fixed top-0 left-0 bottom-0 w-[280px] max-w-[85vw] bg-white z-[500] shadow-[4px_0_24px_rgba(0,0,0,0.15)] flex flex-col overflow-y-auto"
+        class="fixed top-0 left-2 bottom-0 w-[272px] max-w-[calc(70vw-8px)] bg-white z-[500] shadow-[4px_0_24px_rgba(0,0,0,0.15)] flex flex-col overflow-y-auto"
       >
         {/* Header */}
         <div class="bg-brand px-3 py-3 flex items-center justify-between shrink-0">
@@ -123,19 +123,31 @@ export default function Menu(props: MenuProps) {
             <p class="text-xs font-black text-brand mb-2 uppercase tracking-widest">
               Share
             </p>
+            <a
+              href={shareUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="block px-2 py-2 bg-gray-50 border border-gray-200 rounded text-xs text-brand break-all font-mono mb-2 hover:bg-gray-100"
+            >
+              {shareUrl()}
+            </a>
             <button
-              onClick={handleShareClick}
+              onClick={handleCopyClick}
               class="bg-brand text-white border-none rounded px-3 py-1 cursor-pointer text-sm font-bold"
             >
-              Share
+              {copied() ? 'Copied!' : 'Copy link'}
             </button>
-            <Show when={showShareUrl()}>
-              <div class="mt-2">
-                <output class="block px-2 py-2 bg-gray-50 border border-gray-200 rounded text-xs text-gray-600 break-all font-mono">
-                  {shareUrl()}
-                </output>
-              </div>
-            </Show>
+          </div>
+
+          {/* Manage columns */}
+          <div class="px-4 py-3">
+            <a
+              href={`/${props.boardId}/columns`}
+              onClick={props.onClose}
+              class="inline-flex items-center gap-1 text-sm text-brand no-underline font-bold hover:text-brand-dark"
+            >
+              Manage Columns →
+            </a>
           </div>
 
           {/* Online users */}

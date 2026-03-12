@@ -1,20 +1,16 @@
-import { createSignal, Show, For, createEffect } from 'solid-js';
+import { createSignal, Show, For, createEffect, onCleanup } from 'solid-js';
 import { useParams, useNavigate } from '@tanstack/solid-router';
-import { BoardProvider, useBoard } from '../store/context';
+import { marked } from 'marked';
+import { useBoard } from '../store/context';
 import { Task } from '../store/types';
 
-export default function TaskDetailPage() {
+export default function TaskDetailModal() {
   const params = useParams({ from: '/$boardId/task/$taskId' as const });
-  // TanStack Solid Router v1 returns an accessor; cast to extract params
   const p = (params as unknown as () => { boardId: string; taskId: string })();
   const boardId = p.boardId;
   const taskId = p.taskId;
 
-  return (
-    <BoardProvider boardId={boardId}>
-      <TaskDetailContent boardId={boardId} taskId={taskId} />
-    </BoardProvider>
-  );
+  return <TaskDetailContent boardId={boardId} taskId={taskId} />;
 }
 
 function TaskDetailContent(props: { boardId: string; taskId: string }) {
@@ -23,17 +19,35 @@ function TaskDetailContent(props: { boardId: string; taskId: string }) {
   const [confirmDelete, setConfirmDelete] = createSignal(false);
   const [subtaskInput, setSubtaskInput] = createSignal('');
   const [descValue, setDescValue] = createSignal('');
+  const [editingDesc, setEditingDesc] = createSignal(false);
+
+  const descHtml = () => {
+    const val = descValue();
+    if (!val.trim()) return '';
+    return marked(val) as string;
+  };
+
+  // Subtask drag state
+  const [dragIndex, setDragIndex] = createSignal<number | null>(null);
+  const [overIndex, setOverIndex] = createSignal<number | null>(null);
 
   const task = (): Task | undefined => board.tasks.find(t => t.id === props.taskId);
 
   createEffect(() => {
     const t = task();
-    if (t) {
-      setDescValue(t.description);
-    }
+    if (t) setDescValue(t.description);
   });
 
-  function handleBack() {
+  // Close on Escape
+  createEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !confirmDelete()) handleClose();
+    };
+    window.addEventListener('keydown', handleKey, true);
+    onCleanup(() => window.removeEventListener('keydown', handleKey, true));
+  });
+
+  function handleClose() {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (navigate as any)({ to: '/$boardId', params: { boardId: props.boardId } });
   }
@@ -46,14 +60,12 @@ function TaskDetailContent(props: { boardId: string; taskId: string }) {
   }
 
   function handleStatusChange(e: Event) {
-    const select = e.target as HTMLSelectElement;
-    const columnId = select.value;
-    board.moveTask(props.taskId, columnId);
+    board.moveTask(props.taskId, (e.target as HTMLSelectElement).value);
   }
 
   function handleDescriptionBlur(e: FocusEvent) {
-    const value = (e.target as HTMLTextAreaElement).value;
-    board.updateTask(props.taskId, { description: value });
+    board.updateTask(props.taskId, { description: (e.target as HTMLTextAreaElement).value });
+    setEditingDesc(false);
   }
 
   function handleAddSubtask() {
@@ -67,164 +79,259 @@ function TaskDetailContent(props: { boardId: string; taskId: string }) {
     if (e.key === 'Enter') handleAddSubtask();
   }
 
+  // Subtask drag handlers
+  function handleSubtaskDragStart(index: number) {
+    setDragIndex(index);
+  }
+
+  function handleSubtaskDragOver(e: DragEvent, index: number) {
+    e.preventDefault();
+    e.stopPropagation();
+    setOverIndex(index);
+  }
+
+  function handleSubtaskListDragOver(e: DragEvent, count: number) {
+    e.preventDefault();
+    setOverIndex(count); // drop at end
+  }
+
+  function handleSubtaskDrop(index: number) {
+    const from = dragIndex();
+    if (from === null || from === index) {
+      setDragIndex(null);
+      setOverIndex(null);
+      return;
+    }
+    board.reorderSubtasks(props.taskId, from, index);
+    setDragIndex(null);
+    setOverIndex(null);
+  }
+
+  function handleSubtaskDragEnd() {
+    setDragIndex(null);
+    setOverIndex(null);
+  }
+
   return (
-    <div class="min-h-screen bg-[#f0f0ef]">
-      {/* Header */}
-      <header class="flex items-center gap-2 px-3 py-2 bg-brand">
-        <button
-          onClick={handleBack}
-          class="bg-transparent border-none cursor-pointer text-white font-black text-xl leading-none px-1"
-          aria-label="Back to board"
-        >
-          ←
-        </button>
-        <span class="font-condensed font-black text-white text-sm uppercase tracking-widest">Board</span>
-      </header>
+    <>
+      {/* Backdrop */}
+      <div
+        class="fixed inset-0 bg-black/60 z-[600]"
+        onClick={handleClose}
+        aria-hidden="true"
+      />
 
-      <Show
-        when={task()}
-        fallback={
-          <div class="p-6 text-center text-gray-400">
-            Task not found
-          </div>
-        }
+      {/* Modal */}
+      <div
+        class="fixed inset-0 z-[601] flex items-start justify-center pt-[52px] px-2 pb-4 pointer-events-none"
       >
-        {(t) => (
-          <div class="max-w-2xl mx-auto px-4 py-4">
-            {/* Title */}
-            <h1 class="font-condensed font-black text-black text-2xl uppercase leading-tight mb-4 border-l-4 border-l-brand pl-3">
-              {t().title}
-            </h1>
+        <div class="bg-white rounded shadow-2xl w-full max-w-lg max-h-[calc(100vh-68px)] flex flex-col pointer-events-auto overflow-hidden">
+          {/* Modal header */}
+          <div class="bg-brand px-3 py-2 flex items-center justify-between shrink-0">
+            <Show
+              when={task()}
+              fallback={<span class="font-condensed font-black text-white text-sm uppercase tracking-widest">Task not found</span>}
+            >
+              {(t) => (
+                <span class="font-condensed font-black text-white text-sm uppercase tracking-widest flex-1 truncate">
+                  {t().title}
+                </span>
+              )}
+            </Show>
+            <button
+              onClick={handleClose}
+              aria-label="Back to board"
+              class="bg-transparent border-none cursor-pointer text-white font-black text-lg leading-none p-1 shrink-0"
+            >
+              ✕
+            </button>
+          </div>
 
-            <div class="bg-white rounded shadow-sm p-4 flex flex-col gap-4">
-              {/* Status selector */}
-              <div>
-                <label
-                  for="status-select"
-                  class="block text-xs font-black text-brand mb-1 uppercase tracking-widest"
-                >
-                  Status
-                </label>
-                <select
-                  id="status-select"
-                  aria-label="Status"
-                  value={t().columnId}
-                  onChange={handleStatusChange}
-                  class="w-full px-2 py-2 border border-gray-200 focus:border-brand rounded text-sm bg-white text-black outline-none cursor-pointer"
-                >
-                  <For each={board.columns}>
-                    {(col) => (
-                      <option value={col.id}>{col.name}</option>
-                    )}
-                  </For>
-                </select>
-              </div>
+          <Show
+            when={task()}
+            fallback={
+              <div class="p-6 text-center text-gray-400 text-sm">Task not found</div>
+            }
+          >
+            {(t) => (
+              <div class="overflow-y-auto flex-1 p-4 flex flex-col gap-4">
+                {/* Title */}
+                <h1 class="font-condensed font-black text-black text-xl uppercase leading-tight border-l-4 border-l-brand pl-3">
+                  {t().title}
+                </h1>
 
-              {/* Description */}
-              <div>
-                <label
-                  for="description-textarea"
-                  class="block text-xs font-black text-brand mb-1 uppercase tracking-widest"
-                >
-                  Description
-                </label>
-                <textarea
-                  id="description-textarea"
-                  aria-label="Description"
-                  value={descValue()}
-                  onInput={(e) => setDescValue(e.currentTarget.value)}
-                  onBlur={handleDescriptionBlur}
-                  placeholder="Add a description..."
-                  rows={4}
-                  class="w-full px-2 py-2 border border-gray-200 focus:border-brand rounded text-sm resize-y outline-none font-[inherit] text-black"
-                />
-              </div>
+                {/* Status selector */}
+                <div>
+                  <label
+                    for="status-select"
+                    class="block text-xs font-black text-brand mb-1 uppercase tracking-widest"
+                  >
+                    Status
+                  </label>
+                  <div class="relative">
+                    <select
+                      id="status-select"
+                      aria-label="Status"
+                      value={t().columnId}
+                      onChange={handleStatusChange}
+                      class="w-full appearance-none px-3 py-2 pr-8 border-2 border-brand/30 focus:border-brand rounded text-sm bg-white text-black outline-none cursor-pointer font-condensed font-bold uppercase tracking-wide transition-colors"
+                    >
+                      <For each={board.columns}>
+                        {(col) => (
+                          <option value={col.id}>{col.name}</option>
+                        )}
+                      </For>
+                    </select>
+                    <span class="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-brand text-xs leading-none">▾</span>
+                  </div>
+                </div>
 
-              {/* Subtasks */}
-              <div>
-                <p class="text-xs font-black text-brand mb-2 uppercase tracking-widest">
-                  Subtasks
-                </p>
-                <ul
-                  aria-label="Subtasks"
-                  class="list-none m-0 mb-3 p-0 flex flex-col"
-                >
-                  <For each={t().subtasks}>
-                    {(subtask) => (
-                      <li class="flex items-center gap-2 py-2 border-b border-gray-100">
-                        <input
-                          type="checkbox"
-                          aria-label={subtask.label}
-                          checked={subtask.done}
-                          onChange={(e) => board.updateSubtask(props.taskId, subtask.id, { done: e.currentTarget.checked })}
-                          class="shrink-0 w-4 h-4 cursor-pointer accent-brand"
-                        />
-                        <span
-                          class="flex-1 text-sm font-condensed font-bold"
+                {/* Description */}
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <label
+                      for="description-textarea"
+                      class="text-xs font-black text-brand uppercase tracking-widest"
+                    >
+                      Description
+                    </label>
+                    <Show when={!!descValue().trim()}>
+                      <button
+                        onClick={() => setEditingDesc(v => !v)}
+                        class="text-xs text-gray-400 hover:text-brand bg-transparent border-none cursor-pointer px-1"
+                      >
+                        {editingDesc() ? 'Preview' : 'Edit'}
+                      </button>
+                    </Show>
+                  </div>
+                  <Show
+                    when={editingDesc() || !descValue().trim()}
+                    fallback={
+                      <div
+                        onClick={() => setEditingDesc(true)}
+                        class="prose prose-sm max-w-none px-2 py-2 border border-gray-200 rounded text-sm text-black cursor-text min-h-[4rem] [&_p]:my-1 [&_ul]:my-1 [&_ol]:my-1 [&_li]:my-0.5 [&_h1]:text-base [&_h2]:text-sm [&_h3]:text-sm [&_strong]:font-bold [&_code]:bg-gray-100 [&_code]:px-1 [&_code]:rounded [&_a]:text-brand"
+                        innerHTML={descHtml()}
+                      />
+                    }
+                  >
+                    <textarea
+                      id="description-textarea"
+                      aria-label="Description"
+                      value={descValue()}
+                      onInput={(e) => setDescValue(e.currentTarget.value)}
+                      onBlur={handleDescriptionBlur}
+                      placeholder="Add a description... (supports Markdown)"
+                      rows={4}
+                      ref={(el) => { if (el) setTimeout(() => el.focus(), 0); }}
+                      class="w-full px-2 py-2 border border-gray-200 focus:border-brand rounded text-sm resize-y outline-none font-[inherit] text-black"
+                    />
+                  </Show>
+                </div>
+
+                {/* Subtasks */}
+                <div>
+                  <p class="text-xs font-black text-brand mb-2 uppercase tracking-widest">
+                    Subtasks
+                  </p>
+                  <ul
+                    aria-label="Subtasks"
+                    class="list-none m-0 mb-3 p-0 flex flex-col"
+                    onDragOver={(e) => handleSubtaskListDragOver(e, t().subtasks.length)}
+                    onDrop={() => handleSubtaskDrop(t().subtasks.length)}
+                  >
+                    <For each={t().subtasks}>
+                      {(subtask, index) => (
+                        <li
+                          draggable={true}
+                          onDragStart={() => handleSubtaskDragStart(index())}
+                          onDragOver={(e) => handleSubtaskDragOver(e, index())}
+                          onDrop={(e) => { e.stopPropagation(); handleSubtaskDrop(index()); }}
+                          onDragEnd={handleSubtaskDragEnd}
+                          class="flex items-center gap-2 border-gray-100 cursor-grab active:cursor-grabbing select-none"
                           classList={{
-                            'text-gray-400 line-through': subtask.done,
-                            'text-black': !subtask.done,
+                            'py-2 border-b': dragIndex() !== index(),
+                            'h-0 overflow-hidden border-0 py-0': dragIndex() === index(),
+                            'border-t-2 border-t-brand': overIndex() === index() && dragIndex() !== index(),
                           }}
                         >
-                          {subtask.label}
-                        </span>
-                        <button
-                          aria-label="Remove subtask"
-                          onClick={() => board.removeSubtask(props.taskId, subtask.id)}
-                          class="bg-transparent border-none cursor-pointer text-gray-400 text-sm px-1 shrink-0 hover:text-brand"
-                        >
-                          ✕
-                        </button>
-                      </li>
-                    )}
-                  </For>
-                </ul>
+                          <span class="text-gray-300 text-xs mr-0.5 shrink-0">⠿</span>
+                          <input
+                            type="checkbox"
+                            aria-label={subtask.label}
+                            checked={subtask.done}
+                            onChange={(e) => board.updateSubtask(props.taskId, subtask.id, { done: e.currentTarget.checked })}
+                            class="shrink-0 w-4 h-4 cursor-pointer accent-brand"
+                          />
+                          <span
+                            class="flex-1 text-sm font-condensed font-bold"
+                            classList={{
+                              'text-gray-400 line-through': subtask.done,
+                              'text-black': !subtask.done,
+                            }}
+                          >
+                            {subtask.label}
+                          </span>
+                          <button
+                            aria-label="Remove subtask"
+                            onClick={() => board.removeSubtask(props.taskId, subtask.id)}
+                            class="bg-transparent border-none cursor-pointer text-gray-400 text-sm px-1 shrink-0 hover:text-brand"
+                          >
+                            ✕
+                          </button>
+                        </li>
+                      )}
+                    </For>
+                    <Show when={overIndex() === t().subtasks.length && dragIndex() !== null}>
+                      <li aria-hidden="true" class="h-0 border-t-2 border-t-brand" />
+                    </Show>
+                  </ul>
 
-                {/* Add subtask */}
-                <div class="flex gap-2">
-                  <input
-                    type="text"
-                    aria-label="Add subtask"
-                    value={subtaskInput()}
-                    onInput={(e) => setSubtaskInput(e.currentTarget.value)}
-                    onKeyDown={handleSubtaskKeyDown}
-                    placeholder="Add a subtask..."
-                    class="flex-1 px-2 py-1 border border-gray-200 focus:border-brand rounded text-sm outline-none text-black"
-                  />
+                  {/* Add subtask */}
+                  <div class="flex gap-2">
+                    <input
+                      type="text"
+                      aria-label="Add subtask"
+                      value={subtaskInput()}
+                      onInput={(e) => setSubtaskInput(e.currentTarget.value)}
+                      onKeyDown={handleSubtaskKeyDown}
+                      placeholder="Add a subtask..."
+                      class="flex-1 px-2 py-1 border border-gray-200 focus:border-brand rounded text-sm outline-none text-black"
+                    />
+                    <button
+                      aria-label="Add subtask"
+                      onClick={handleAddSubtask}
+                      disabled={!subtaskInput().trim()}
+                      class="px-3 py-1 rounded border-none text-sm font-bold cursor-pointer whitespace-nowrap"
+                      classList={{
+                        'bg-brand text-white': !!subtaskInput().trim(),
+                        'bg-gray-100 text-gray-400 cursor-not-allowed': !subtaskInput().trim(),
+                      }}
+                    >
+                      Add subtask
+                    </button>
+                  </div>
+                </div>
+
+                {/* Delete card */}
+                <div class="mt-2">
                   <button
-                    aria-label="Add subtask"
-                    onClick={handleAddSubtask}
-                    disabled={!subtaskInput().trim()}
-                    class="px-3 py-1 rounded border-none text-sm font-bold cursor-pointer whitespace-nowrap"
-                    classList={{
-                      'bg-brand text-white': !!subtaskInput().trim(),
-                      'bg-gray-100 text-gray-400 cursor-not-allowed': !subtaskInput().trim(),
-                    }}
+                    onClick={() => setConfirmDelete(true)}
+                    class="px-3 py-1 bg-transparent border border-brand rounded text-brand cursor-pointer text-sm font-bold hover:bg-brand hover:text-white transition-colors"
                   >
-                    Add subtask
+                    Delete card
                   </button>
                 </div>
               </div>
-            </div>
+            )}
+          </Show>
+        </div>
+      </div>
 
-            {/* Delete card */}
-            <div class="mt-4">
-              <button
-                onClick={() => setConfirmDelete(true)}
-                class="px-3 py-1 bg-transparent border border-brand rounded text-brand cursor-pointer text-sm font-bold hover:bg-brand hover:text-white transition-colors"
-              >
-                Delete card
-              </button>
-            </div>
-          </div>
-        )}
-      </Show>
-
-      {/* Delete confirmation dialog */}
+      {/* Delete confirmation */}
       <Show when={confirmDelete()}>
         <dialog
           open
-          class="fixed inset-0 m-auto p-5 bg-white border-l-4 border-l-brand rounded shadow-2xl z-[1000] max-w-sm w-[90%]"
+          class="fixed inset-0 m-auto p-5 bg-white border-l-4 border-l-brand rounded shadow-2xl z-[700] max-w-sm w-[90%]"
         >
           <h2 class="font-condensed font-black text-black text-xl uppercase mb-2">Delete card?</h2>
           <p class="text-sm text-gray-500 mb-4">
@@ -246,10 +353,10 @@ function TaskDetailContent(props: { boardId: string; taskId: string }) {
           </div>
         </dialog>
         <div
-          class="fixed inset-0 bg-black/40 z-[999]"
+          class="fixed inset-0 bg-black/40 z-[699]"
           onClick={() => setConfirmDelete(false)}
         />
       </Show>
-    </div>
+    </>
   );
 }

@@ -25,27 +25,23 @@ test.describe('Menu', () => {
     await expect(page.getByRole('navigation')).not.toBeVisible();
   });
 
-  test('share button is visible inside the menu', async ({ page }) => {
+  test('copy link button is visible inside the menu', async ({ page }) => {
     await openMenu(page);
-    await expect(page.getByRole('button', { name: /share/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /copy link/i })).toBeVisible();
   });
 
-  test('share button copies the board URL to the clipboard', async ({ page, context }) => {
+  test('copy link button copies the board URL to the clipboard', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await openMenu(page);
-    await page.getByRole('button', { name: /share/i }).click();
+    await page.getByRole('button', { name: /copy link/i }).click();
     const text = await page.evaluate(() => navigator.clipboard.readText());
     expect(text).toContain(boardId);
   });
 
-  test('share URL displayed after clicking share contains the board ID', async ({ page }) => {
+  test('share URL displayed in the menu contains the board ID', async ({ page }) => {
     await openMenu(page);
-    await page.getByRole('button', { name: /share/i }).click();
-    // URL may appear in a readonly textbox, output element, or aria-labelled element
-    const shareDisplay = page.getByRole('textbox', { name: /share url/i })
-      .or(page.locator('[aria-label="Share URL"]'))
-      .or(page.locator('output'));
-    await expect(shareDisplay).toContainText(boardId);
+    // URL is always displayed as a link in the share section
+    await expect(page.getByRole('navigation').locator(`a[href*="${boardId}"]`).first()).toBeVisible();
   });
 
   test('current user appears in the online users list', async ({ page }) => {
@@ -79,7 +75,7 @@ test.describe('Menu - Desktop', () => {
     await gotoBoard(page, generateBoardId());
     await openMenu(page);
     await expect(page.getByRole('navigation')).toBeVisible();
-    await expect(page.getByRole('button', { name: /share/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /copy link/i })).toBeVisible();
     await expect(page.getByRole('list', { name: /online users/i })).toBeVisible();
   });
 });
@@ -95,7 +91,7 @@ test.describe('Menu - Mobile', () => {
     await gotoBoard(page, generateBoardId());
     await openMenu(page);
     await expect(page.getByRole('navigation')).toBeVisible();
-    await expect(page.getByRole('button', { name: /share/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /copy link/i })).toBeVisible();
     await expect(page.getByRole('list', { name: /online users/i })).toBeVisible();
   });
 

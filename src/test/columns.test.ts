@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import {
   col, cardsIn, headingOf,
   generateBoardId, gotoBoard,
-  addCard, addColumn, renameColumn, renameColumnViaMenu, deleteColumn,
+  addCard, addColumn, renameColumn, renameColumnViaMenu, deleteColumn, openColumnsPage,
 } from './helpers.js';
 
 test.describe('Columns', () => {
@@ -39,10 +39,11 @@ test.describe('Columns', () => {
 
   test('deleting a column with cards shows a confirmation dialog', async ({ page }) => {
     await addCard(page, 'Orphan card', 0);
-    await col(page, 0).getByRole('button', { name: /column options/i }).click();
-    await page.getByRole('menuitem', { name: /delete/i }).click();
+    await openColumnsPage(page);
+    await page.getByRole('button', { name: /delete column/i }).first().click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.getByRole('dialog').getByRole('button', { name: /delete/i }).click();
+    await page.goBack();
     // Card must survive in the remaining board
     await expect(page.getByRole('article').filter({ hasText: 'Orphan card' })).toBeVisible();
   });

@@ -72,12 +72,14 @@ test.describe('Cards - Description', () => {
 
   test('add a description to a card', async ({ page }) => {
     await setCardDescription(page, 'This is the description');
+    await page.getByRole('button', { name: /^edit$/i }).click();
     await expect(page.getByRole('textbox', { name: /description/i })).toHaveValue('This is the description');
   });
 
   test('edit an existing description', async ({ page }) => {
     await setCardDescription(page, 'Initial description');
     await setCardDescription(page, 'Updated description');
+    await page.getByRole('button', { name: /^edit$/i }).click();
     await expect(page.getByRole('textbox', { name: /description/i })).toHaveValue('Updated description');
   });
 
@@ -85,6 +87,7 @@ test.describe('Cards - Description', () => {
     await setCardDescription(page, 'Persisted description');
     await page.goBack();
     await openCardDetail(page, 'Card with description');
+    await page.getByRole('button', { name: /^edit$/i }).click();
     await expect(page.getByRole('textbox', { name: /description/i })).toHaveValue('Persisted description');
   });
 });

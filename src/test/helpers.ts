@@ -127,14 +127,12 @@ export async function removeCard(page: Page, title: string): Promise<void> {
 }
 
 /**
- * Delete a card via its context menu (hover → options → delete → confirm).
- * Stays on the board view.
+ * Delete a card via the task detail modal.
+ * Navigates to the card detail, clicks Delete card, confirms.
  */
 export async function removeCardViaMenu(page: Page, title: string): Promise<void> {
-  const c = card(page, title);
-  await c.hover();
-  await c.getByRole('button', { name: /card options/i }).click();
-  await page.getByRole('menuitem', { name: /delete/i }).click();
+  await openCardDetail(page, title);
+  await page.getByRole('button', { name: /delete card/i }).click();
   await page.getByRole('dialog').getByRole('button', { name: /delete/i }).click();
 }
 
@@ -160,7 +158,12 @@ export async function touchDragCard(page: Page, title: string, toColumnIndex: nu
 
 /** Fill the description field and blur to save. */
 export async function setCardDescription(page: Page, description: string): Promise<void> {
-  await page.getByRole('textbox', { name: /description/i }).fill(description);
+  const textarea = page.getByRole('textbox', { name: /description/i });
+  // If description has content, the textarea is hidden (preview mode) — click Edit first
+  if (!await textarea.isVisible()) {
+    await page.getByRole('button', { name: /^edit$/i }).click();
+  }
+  await textarea.fill(description);
   await page.keyboard.press('Tab');
 }
 
@@ -205,20 +208,29 @@ export async function renameColumn(page: Page, columnIndex: number, newName: str
   await page.keyboard.press('Enter');
 }
 
-/** Rename a column via its options menu. */
-export async function renameColumnViaMenu(page: Page, columnIndex: number, newName: string): Promise<void> {
-  await col(page, columnIndex).getByRole('button', { name: /column options/i }).click();
-  await page.getByRole('menuitem', { name: /rename/i }).click();
-  await page.getByRole('textbox', { name: /column name/i }).clear();
-  await page.getByRole('textbox', { name: /column name/i }).fill(newName);
-  await page.keyboard.press('Enter');
+/** Open the column management modal via the board menu. */
+export async function openColumnsPage(page: Page): Promise<void> {
+  await openMenu(page);
+  await page.getByRole('link', { name: /manage columns/i }).click();
+  await page.waitForURL(/\/columns/);
 }
 
-/** Delete a column via its options menu and confirm. */
+/** Rename a column via the column management page. */
+export async function renameColumnViaMenu(page: Page, columnIndex: number, newName: string): Promise<void> {
+  await openColumnsPage(page);
+  const inputs = page.getByRole('textbox', { name: /column name/i });
+  await inputs.nth(columnIndex).fill(newName);
+  await page.keyboard.press('Enter');
+  await page.goBack();
+}
+
+/** Delete a column via the column management page and confirm. */
 export async function deleteColumn(page: Page, columnIndex: number): Promise<void> {
-  await col(page, columnIndex).getByRole('button', { name: /column options/i }).click();
-  await page.getByRole('menuitem', { name: /delete/i }).click();
+  await openColumnsPage(page);
+  const deleteButtons = page.getByRole('button', { name: /delete column/i });
+  await deleteButtons.nth(columnIndex).click();
   await page.getByRole('dialog').getByRole('button', { name: /delete/i }).click();
+  await page.goBack();
 }
 
 // ---------------------------------------------------------------------------
