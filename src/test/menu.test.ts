@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { generateBoardId, gotoBoard, openMenu, onlineUsers, addCard, openCardDetail, addSubtask, card } from './helpers.js';
+import { generateBoardId, gotoBoard, openMenu, onlineUsers, addCard, openCardDetail, addSubtask } from './helpers.js';
 
 // ---------------------------------------------------------------------------
 // Menu — Share and Online Users
@@ -160,9 +160,8 @@ test.describe('Menu — Subtask list setting', () => {
     await cardEl.getByRole('checkbox', { name: 'Check from card' }).check();
     await expect(cardEl.getByRole('checkbox', { name: 'Check from card' })).toBeChecked();
 
-    // Verify it persists in detail view
-    await card(page, 'Card for check').click();
-    await page.waitForURL(/\/task\//);
+    // Verify it persists in detail view — click bottom padding to avoid title button
+    await openCardDetail(page, 'Card for check');
     // In detail view, scope to the subtasks list to avoid ambiguity
     await expect(page.getByRole('list', { name: /subtasks/i }).getByRole('checkbox', { name: 'Check from card' })).toBeChecked();
   });
@@ -190,7 +189,10 @@ test.describe('Responsive UI - Mobile', () => {
     await page.locator('section').first().getByRole('button', { name: /add card/i }).tap();
     await page.getByRole('textbox', { name: /card title/i }).fill('Detail card');
     await page.getByRole('button', { name: /^add$/i }).tap();
-    await page.getByRole('article').filter({ hasText: 'Detail card' }).tap();
+    // Tap in the bottom padding of the card to avoid the inline-edit title button
+    const cardEl = page.getByRole('article').filter({ hasText: 'Detail card' });
+    const box = await cardEl.boundingBox();
+    if (box) await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height - 4);
     await page.waitForURL(/\/task\//);
     await expect(page.getByRole('heading', { name: 'Detail card' })).toBeVisible();
   });

@@ -1,0 +1,18 @@
+name: tavla
+
+services:
+  app:
+    build:
+      context: .
+      args:
+        VITE_BACKEND_URL: ${VITE_BACKEND_URL:-/ws}
+    image: tavla:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8899:8899"
+    environment:
+      NODE_ENV: production
+    # env_file: .env
+
+volumes:
+  tavla_data:

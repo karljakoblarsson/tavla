@@ -23,3 +23,8 @@ export const [showSubtasksOnCards, setShowSubtasksOnCards] = createStoredSignal(
   'tavla-subtasks-on-cards',
   false
 );
+
+export const [columnWidth, setColumnWidth] = createStoredSignal(
+  'tavla-column-width',
+  280
+);

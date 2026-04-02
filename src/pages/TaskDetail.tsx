@@ -20,6 +20,8 @@ function TaskDetailContent(props: { boardId: string; taskId: string }) {
   const [subtaskInput, setSubtaskInput] = createSignal('');
   const [descValue, setDescValue] = createSignal('');
   const [editingDesc, setEditingDesc] = createSignal(false);
+  const [editingTitle, setEditingTitle] = createSignal(false);
+  const [titleValue, setTitleValue] = createSignal('');
 
   const descHtml = () => {
     const val = descValue();
@@ -54,10 +56,26 @@ function TaskDetailContent(props: { boardId: string; taskId: string }) {
     if (t) setDescValue(t.description);
   });
 
-  // Close on Escape
+  function saveTitleEdit() {
+    const val = titleValue().trim();
+    if (val) board.updateTask(props.taskId, { title: val });
+    setEditingTitle(false);
+  }
+
+  function handleTitleKeyDown(e: KeyboardEvent) {
+    if (e.key === 'Enter') { e.stopPropagation(); saveTitleEdit(); }
+    if (e.key === 'Escape') {
+      e.stopPropagation();
+      // Reset to original so the blur handler doesn't save the cancelled value
+      setTitleValue(task()?.title ?? '');
+      setEditingTitle(false);
+    }
+  }
+
+  // Close on Escape (only when not editing title or confirming delete)
   createEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !confirmDelete()) handleClose();
+      if (e.key === 'Escape' && !confirmDelete() && !editingTitle()) handleClose();
     };
     window.addEventListener('keydown', handleKey, true);
     onCleanup(() => window.removeEventListener('keydown', handleKey, true));
@@ -141,7 +159,7 @@ function TaskDetailContent(props: { boardId: string; taskId: string }) {
       <div
         class="fixed inset-0 z-[601] flex items-start justify-center pt-[52px] px-2 pb-4 pointer-events-none"
       >
-        <div class="bg-white rounded shadow-2xl w-full max-w-lg max-h-[calc(100vh-68px)] flex flex-col pointer-events-auto overflow-hidden">
+        <div class="bg-white rounded shadow-2xl w-full max-w-2xl max-h-[calc(100vh-68px)] flex flex-col pointer-events-auto overflow-hidden">
           {/* Modal header */}
           <div class="bg-brand px-3 py-2 flex items-center justify-between shrink-0">
             <Show
@@ -172,9 +190,28 @@ function TaskDetailContent(props: { boardId: string; taskId: string }) {
             {(t) => (
               <div class="overflow-y-auto flex-1 p-4 flex flex-col gap-4">
                 {/* Title */}
-                <h1 class="font-condensed font-black text-black text-xl uppercase leading-tight border-l-4 border-l-brand pl-3">
-                  {t().title}
-                </h1>
+                <Show
+                  when={editingTitle()}
+                  fallback={
+                    <h1
+                      onClick={() => { setTitleValue(t().title); setEditingTitle(true); }}
+                      class="font-condensed font-black text-black text-xl uppercase leading-tight border-l-4 border-l-brand pl-3 cursor-text hover:text-brand transition-colors"
+                      title="Click to edit title"
+                    >
+                      {t().title}
+                    </h1>
+                  }
+                >
+                  <input
+                    aria-label="Task title"
+                    value={titleValue()}
+                    onInput={(e) => setTitleValue(e.currentTarget.value)}
+                    onKeyDown={handleTitleKeyDown}
+                    onBlur={saveTitleEdit}
+                    ref={(el) => { if (el) setTimeout(() => { el.focus(); el.select(); }, 0); }}
+                    class="font-condensed font-black text-black text-xl uppercase leading-tight border-l-4 border-l-brand pl-3 w-full outline-none border-b-2 border-b-brand bg-transparent"
+                  />
+                </Show>
 
                 {/* Status selector */}
                 <div>
@@ -234,12 +271,18 @@ function TaskDetailContent(props: { boardId: string; taskId: string }) {
                       id="description-textarea"
                       aria-label="Description"
                       value={descValue()}
-                      onInput={(e) => setDescValue(e.currentTarget.value)}
+                      onFocus={() => setEditingDesc(true)}
+                      onInput={(e) => {
+                        const el = e.currentTarget;
+                        el.style.height = 'auto';
+                        el.style.height = `${el.scrollHeight}px`;
+                        setDescValue(el.value);
+                      }}
                       onBlur={handleDescriptionBlur}
                       placeholder="Add a description... (supports Markdown)"
-                      rows={4}
-                      ref={(el) => { if (el) setTimeout(() => el.focus(), 0); }}
-                      class="w-full px-2 py-2 border border-gray-200 focus:border-brand rounded text-sm resize-y outline-none font-[inherit] text-black"
+                      rows={6}
+                      ref={(el) => { if (el) setTimeout(() => { el.focus(); el.style.height = `${el.scrollHeight}px`; }, 0); }}
+                      class="w-full px-2 py-2 border border-gray-200 focus:border-brand rounded text-sm resize-y outline-none font-[inherit] text-black overflow-hidden"
                     />
                   </Show>
                 </div>
@@ -297,9 +340,15 @@ function TaskDetailContent(props: { boardId: string; taskId: string }) {
                         </li>
                       )}
                     </For>
-                    <Show when={overIndex() === t().subtasks.length && dragIndex() !== null}>
-                      <li aria-hidden="true" class="h-0 border-t-2 border-t-brand" />
-                    </Show>
+                    {/* Permanent end drop zone — always has height so "drop at end" is reachable */}
+                    <li
+                      aria-hidden="true"
+                      data-end-drop-zone
+                      class="min-h-6 flex-shrink-0"
+                      classList={{ 'border-t-2 border-t-brand': overIndex() === t().subtasks.length && dragIndex() !== null }}
+                      onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); setOverIndex(t().subtasks.length); }}
+                      onDrop={(e) => { e.stopPropagation(); handleSubtaskDrop(t().subtasks.length); }}
+                    />
                   </ul>
 
                   {/* Add subtask */}

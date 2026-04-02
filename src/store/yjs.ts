@@ -72,6 +72,8 @@ export interface BoardStore {
   // Meta operations
   setBoardName: (name: string) => void;
   getBoardName: () => string;
+  setBoardBackground: (css: string) => void;
+  getBoardBackground: () => string;
 
   // Cleanup
   destroy: () => void;
@@ -264,6 +266,14 @@ export function createBoardStore(boardId: string): BoardStore {
 
     getBoardName(): string {
       return (meta.get('name') as string) || '';
+    },
+
+    setBoardBackground(css: string): void {
+      meta.set('background', css);
+    },
+
+    getBoardBackground(): string {
+      return (meta.get('background') as string) || '';
     },
 
     destroy(): void {

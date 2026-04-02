@@ -1,4 +1,4 @@
-import { Show, For } from 'solid-js';
+import { createSignal, Show, For } from 'solid-js';
 import { useNavigate } from '@tanstack/solid-router';
 import { Task } from '../store/types';
 import { useBoard } from '../store/context';
@@ -13,9 +13,32 @@ interface CardProps {
 export default function Card(props: CardProps) {
   const board = useBoard();
   const navigate = useNavigate();
+  const [editingTitle, setEditingTitle] = createSignal(false);
+  const [titleValue, setTitleValue] = createSignal('');
 
   const subtaskCount = () => props.task.subtasks.length;
   const doneCount = () => props.task.subtasks.filter(s => s.done).length;
+
+  function handleTitleButtonClick(e: MouseEvent) {
+    e.stopPropagation();
+    if (isDragging()) return;
+    setTitleValue(props.task.title);
+    setEditingTitle(true);
+  }
+
+  function saveTitleEdit() {
+    const val = titleValue().trim();
+    if (val && val !== props.task.title) {
+      board.updateTask(props.task.id, { title: val });
+    }
+    setEditingTitle(false);
+  }
+
+  function handleTitleInputKeyDown(e: KeyboardEvent) {
+    e.stopPropagation();
+    if (e.key === 'Enter') saveTitleEdit();
+    if (e.key === 'Escape') { setTitleValue(props.task.title); setEditingTitle(false); }
+  }
 
   function handleClick(e: MouseEvent) {
     if (isDragging()) return;
@@ -28,14 +51,14 @@ export default function Card(props: CardProps) {
 
   function handleMouseDown(e: MouseEvent) {
     const target = e.target as HTMLElement;
-    if (target.closest('button')) return;
+    if (target.closest('button') && !target.closest('[data-title-edit]')) return;
     if (e.button !== 0) return;
     startDrag(e, props.task.id, props.task.columnId, props.task.title, board.moveTask);
   }
 
   function handleTouchStart(e: TouchEvent) {
     const target = e.target as HTMLElement;
-    if (target.closest('button')) return;
+    if (target.closest('button') && !target.closest('[data-title-edit]')) return;
     const touch = e.touches[0];
     startTouchDrag(touch, props.task.id, props.task.columnId, props.task.title);
   }
@@ -72,9 +95,30 @@ export default function Card(props: CardProps) {
     >
       <Show when={!isBeingDragged()}>
         <div class="flex items-start gap-1">
-          <span class="font-condensed font-bold text-black text-sm leading-tight flex-1">
-            {props.task.title}
-          </span>
+          <Show
+            when={editingTitle()}
+            fallback={
+              <button
+                data-title-edit
+                onClick={handleTitleButtonClick}
+                class="font-condensed font-bold text-black text-sm leading-tight flex-1 text-left bg-transparent border-none cursor-text p-0 hover:text-brand transition-colors"
+              >
+                {props.task.title}
+              </button>
+            }
+          >
+            <input
+              aria-label="Card title"
+              value={titleValue()}
+              onInput={(e) => setTitleValue(e.currentTarget.value)}
+              onKeyDown={handleTitleInputKeyDown}
+              onBlur={saveTitleEdit}
+              onMouseDown={(e) => e.stopPropagation()}
+              onClick={(e) => e.stopPropagation()}
+              ref={(el) => { if (el) setTimeout(() => { el.focus(); el.select(); }, 0); }}
+              class="font-condensed font-bold text-black text-sm leading-tight flex-1 border-b border-brand bg-transparent outline-none w-full"
+            />
+          </Show>
         </div>
 
         <Show when={subtaskCount() > 0}>

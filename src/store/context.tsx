@@ -32,6 +32,8 @@ interface BoardContextValue {
 
   // Meta actions
   setBoardName: (name: string) => void;
+  boardBackground: () => string;
+  setBoardBackground: (css: string) => void;
 }
 
 const BoardContext = createContext<BoardContextValue>();
@@ -43,6 +45,7 @@ export const BoardProvider: ParentComponent<{ boardId: string }> = (props) => {
   const [tasks, setTasks] = createStore<Task[]>([]);
   const [onlineUsers, setOnlineUsers] = createStore<BoardUser[]>([]);
   const [boardName, setBoardNameSignal] = createSignal(store.getBoardName());
+  const [boardBackground, setBoardBackgroundSignal] = createSignal(store.getBoardBackground());
 
   const syncColumns = () => {
     const order = store.columnOrder.toArray();
@@ -92,6 +95,7 @@ export const BoardProvider: ParentComponent<{ boardId: string }> = (props) => {
 
   const syncMeta = () => {
     setBoardNameSignal(store.getBoardName());
+    setBoardBackgroundSignal(store.getBoardBackground());
   };
 
   // Set up Y.js observers
@@ -180,6 +184,8 @@ export const BoardProvider: ParentComponent<{ boardId: string }> = (props) => {
     reorderColumns: store.reorderColumns.bind(store),
 
     setBoardName: store.setBoardName.bind(store),
+    boardBackground,
+    setBoardBackground: store.setBoardBackground.bind(store),
   };
 
   return (

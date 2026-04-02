@@ -2,7 +2,8 @@ import { createSignal, Show, For, createEffect, onCleanup } from 'solid-js';
 import { useBoard } from '../store/context';
 import { getVisibleBoards, updateBoardName, forgetBoard, createNewBoardId, trackBoardVisit, StoredBoard } from '../store/boardStorage';
 import { parseTrelloExport } from '../utils/importTrello';
-import { showSubtasksOnCards, setShowSubtasksOnCards } from '../store/settings';
+import { showSubtasksOnCards, setShowSubtasksOnCards, columnWidth, setColumnWidth } from '../store/settings';
+import { DEFAULT_BOARD_BACKGROUND } from '../pages/Board';
 
 interface MenuProps {
   open: boolean;
@@ -206,6 +207,56 @@ export default function Menu(props: MenuProps) {
             </label>
           </div>
 
+          {/* Column width */}
+          <div class="px-4 py-3">
+            <label
+              for="column-width-slider"
+              class="block text-xs font-black text-brand mb-2 uppercase tracking-widest"
+            >
+              Column Width <span class="font-normal normal-case text-gray-500">({columnWidth()}px)</span>
+            </label>
+            <input
+              id="column-width-slider"
+              aria-label="Column width"
+              type="range"
+              min="200"
+              max="480"
+              step="20"
+              value={columnWidth()}
+              onInput={(e) => setColumnWidth(Number(e.currentTarget.value))}
+              class="w-full accent-brand cursor-pointer"
+            />
+            <div class="flex justify-between text-xs text-gray-400 mt-1">
+              <span>200</span>
+              <span>480</span>
+            </div>
+          </div>
+
+          {/* Board background */}
+          <div class="px-4 py-3">
+            <label
+              for="board-background-input"
+              class="block text-xs font-black text-brand mb-1 uppercase tracking-widest"
+            >
+              Background
+            </label>
+            <textarea
+              id="board-background-input"
+              aria-label="Background"
+              rows={3}
+              value={board.boardBackground()}
+              onInput={(e) => board.setBoardBackground(e.currentTarget.value)}
+              placeholder={DEFAULT_BOARD_BACKGROUND}
+              class="w-full px-2 py-1 border border-gray-200 focus:border-brand rounded text-xs outline-none font-mono text-black resize-y"
+            />
+            <button
+              onClick={() => board.setBoardBackground('')}
+              class="mt-1 text-xs text-gray-400 hover:text-brand bg-transparent border-none cursor-pointer p-0"
+            >
+              Reset to default
+            </button>
+          </div>
+
           {/* Manage columns */}
           <div class="px-4 py-3">
             <a
@@ -256,15 +307,26 @@ export default function Menu(props: MenuProps) {
             >
               <For each={recentBoards()}>
                 {(storedBoard) => (
-                  <li class="flex items-center gap-1">
+                  <li
+                    class="flex items-center gap-1 rounded"
+                    classList={{ 'bg-brand/10': storedBoard.id === props.boardId }}
+                  >
                     <a
                       href={`/${storedBoard.id}`}
                       onClick={props.onClose}
-                      class="flex-1 text-sm text-gray-800 no-underline py-1 overflow-hidden text-ellipsis whitespace-nowrap font-condensed font-bold hover:text-brand"
+                      class="flex-1 text-sm no-underline py-1 px-1 overflow-hidden text-ellipsis whitespace-nowrap font-condensed font-bold"
+                      classList={{
+                        'text-brand': storedBoard.id === props.boardId,
+                        'text-gray-800 hover:text-brand': storedBoard.id !== props.boardId,
+                      }}
+                      aria-current={storedBoard.id === props.boardId ? 'page' : undefined}
                     >
                       {storedBoard.name && storedBoard.name !== storedBoard.id
                         ? `${storedBoard.name} (${storedBoard.id})`
                         : storedBoard.id}
+                      {storedBoard.id === props.boardId && (
+                        <span class="ml-1 text-xs font-normal text-brand/70">(current)</span>
+                      )}
                     </a>
                     <button
                       aria-label="Forget"

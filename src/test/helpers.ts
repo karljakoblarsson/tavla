@@ -109,10 +109,15 @@ export async function addCard(page: Page, title: string, columnIndex = 0): Promi
 
 /**
  * Navigate to a card's detail view.
- * Waits for the URL to change to the /task/ pattern.
+ * Clicks in the bottom padding of the card (outside the title button area)
+ * so inline-title-edit doesn't intercept the click.
  */
 export async function openCardDetail(page: Page, title: string): Promise<void> {
-  await card(page, title).click();
+  const cardEl = card(page, title);
+  const box = await cardEl.boundingBox();
+  if (!box) throw new Error(`openCardDetail: card "${title}" not found`);
+  // Click 4px from the bottom edge — inside the py-2 bottom padding, not on the title button
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height - 4);
   await page.waitForURL(/\/task\//);
 }
 

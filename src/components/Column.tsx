@@ -3,6 +3,7 @@ import { Task } from '../store/types';
 import { useBoard } from '../store/context';
 import Card from './Card';
 import { dropTarget, dragTaskId } from './dragState';
+import { columnWidth } from '../store/settings';
 
 interface ColumnProps {
   id: string;
@@ -86,7 +87,8 @@ export default function Column(props: ColumnProps) {
     <section
       data-column-id={props.id}
       onKeyDown={(e) => { if (e.key === 'Escape' && addingCard()) cancelAddCard(); }}
-      class="bg-white rounded shadow-sm w-[280px] min-w-[280px] flex flex-col max-h-[calc(100vh-52px)] overflow-hidden"
+      class="bg-white rounded shadow-sm flex flex-col max-h-[calc(100vh-52px)] overflow-hidden shrink-0"
+      style={{ width: `min(${columnWidth()}px, 70vw)` }}
     >
       {/* Column header */}
       <div class="flex items-center justify-between gap-2 px-3 pt-3 pb-2 shrink-0">
