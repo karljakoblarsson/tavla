@@ -3,6 +3,11 @@
 @import 'tailwindcss';
 
 @theme {
+  /* --color-brand: #6c9256; */
+  /* --color-brand-300: #bee3bc; */
+  /* --color-brand-400: #cdf1cb; */
+  /* --color-brand-dark: #647862; */
+
   --color-brand: oklch(58.6% 0.253 17.585);
   --color-brand-50: oklch(97% 0.02 17.585);
   --color-brand-100: oklch(93% 0.04 17.585);

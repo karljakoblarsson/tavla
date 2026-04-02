@@ -3,6 +3,7 @@ import { WebrtcProvider } from 'y-webrtc';
 import { IndexeddbPersistence } from 'y-indexeddb';
 import { BoardColumn, Task, BoardUser, Subtask } from './types';
 import { generateUserName } from './userNames';
+import { consumeBoardInitFlag } from './boardStorage';
 
 // Generate a simple random ID
 export function generateId(): string {
@@ -120,9 +121,12 @@ export function createBoardStore(boardId: string): BoardStore {
     }
   }
 
-  // Initialize with default columns if empty after persistence syncs
+  // Create default columns only for brand-new boards.
+  // Two guards prevent false positives:
+  //   1. consumeBoardInitFlag: only true if this device created the board
+  //   2. columns.size === 0: IndexedDB already has data → skip
   persistence.once('synced', () => {
-    if (columns.size === 0) {
+    if (columns.size === 0 && consumeBoardInitFlag(boardId)) {
       doc.transact(() => {
         const col1Id = generateId();
         const col2Id = generateId();

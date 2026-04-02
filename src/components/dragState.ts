@@ -1,10 +1,13 @@
 import { createSignal } from 'solid-js';
 
 export const [isDragging, setIsDragging] = createSignal(false);
+export const [isDragArmed, setIsDragArmed] = createSignal(false);
 export const [ghostPos, setGhostPos] = createSignal({ x: 0, y: 0 });
 export const [dragTitle, setDragTitle] = createSignal('');
 export const [dragTaskId, setDragTaskId] = createSignal<string | null>(null);
 export const [dragColumnId, setDragColumnId] = createSignal<string | null>(null);
+
+let longPressTimer: ReturnType<typeof setTimeout> | null = null;
 
 export interface DropTarget {
   columnId: string;
@@ -87,6 +90,12 @@ export function startTouchDrag(
   title: string,
   _moveTask?: MoveTaskFn,
 ) {
+  // Cancel any in-flight long-press timer
+  if (longPressTimer !== null) {
+    clearTimeout(longPressTimer);
+    longPressTimer = null;
+  }
+
   currentDrag = {
     taskId,
     columnId,
@@ -100,13 +109,31 @@ export function startTouchDrag(
   setDragColumnId(columnId);
   setDragTitle(title);
   setGhostPos({ x: touch.clientX, y: touch.clientY });
+  setIsDragArmed(false);
+
+  // Arm drag after a long-press hold; before this fires the browser can scroll freely
+  longPressTimer = setTimeout(() => {
+    longPressTimer = null;
+    setIsDragArmed(true);
+    // Haptic feedback where supported
+    navigator.vibrate?.(40);
+  }, 300);
 }
 
 export function updateTouchDrag(touch: Touch) {
   if (!currentDrag) return;
   const dx = touch.clientX - currentDrag.startX;
   const dy = touch.clientY - currentDrag.startY;
-  if (!currentDrag.active && Math.sqrt(dx * dx + dy * dy) > 5) {
+  const dist = Math.sqrt(dx * dx + dy * dy);
+
+  // If the user moves significantly before arming, treat as scroll — cancel drag
+  if (!isDragArmed()) {
+    if (dist > 10) cancelTouchDrag();
+    return;
+  }
+
+  // Armed — small movement threshold to activate
+  if (!currentDrag.active && dist > 3) {
     currentDrag.active = true;
     setIsDragging(true);
   }
@@ -117,8 +144,21 @@ export function updateTouchDrag(touch: Touch) {
 }
 
 export function endTouchDrag(touch: Touch, moveTask: MoveTaskFn) {
+  if (longPressTimer !== null) {
+    clearTimeout(longPressTimer);
+    longPressTimer = null;
+  }
   if (currentDrag?.active) {
     handleDrop(touch.clientX, touch.clientY, moveTask);
+  }
+  endDrag();
+}
+
+/** Cancel a pending long-press without committing any drop. */
+export function cancelTouchDrag() {
+  if (longPressTimer !== null) {
+    clearTimeout(longPressTimer);
+    longPressTimer = null;
   }
   endDrag();
 }

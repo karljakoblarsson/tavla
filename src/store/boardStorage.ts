@@ -67,8 +67,37 @@ export function forgetBoard(boardId: string): void {
   }
 }
 
+const PENDING_INIT_KEY = 'tavla-pending-init';
+
+export function markBoardForInit(boardId: string): void {
+  try {
+    const data = localStorage.getItem(PENDING_INIT_KEY);
+    const pending: string[] = data ? JSON.parse(data) : [];
+    if (!pending.includes(boardId)) {
+      pending.push(boardId);
+      localStorage.setItem(PENDING_INIT_KEY, JSON.stringify(pending));
+    }
+  } catch { /* ignore */ }
+}
+
+export function consumeBoardInitFlag(boardId: string): boolean {
+  try {
+    const data = localStorage.getItem(PENDING_INIT_KEY);
+    const pending: string[] = data ? JSON.parse(data) : [];
+    const idx = pending.indexOf(boardId);
+    if (idx !== -1) {
+      pending.splice(idx, 1);
+      localStorage.setItem(PENDING_INIT_KEY, JSON.stringify(pending));
+      return true;
+    }
+  } catch { /* ignore */ }
+  return false;
+}
+
 export function createNewBoardId(): string {
-  return Math.random().toString(36).substring(2, 15);
+  const id = Math.random().toString(36).substring(2, 15);
+  markBoardForInit(id);
+  return id;
 }
 
 export function getOrCreateDefaultBoardId(): string {

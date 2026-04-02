@@ -46,10 +46,33 @@ export function generateBoardId(): string {
   return Math.random().toString(36).substring(2, 15);
 }
 
-/** Navigate to a board and wait until the first column is visible. */
+/**
+ * Navigate to a board as its creator: sets the pending-init flag so default
+ * columns are created, then waits until the first column is visible.
+ */
 export async function gotoBoard(page: Page, boardId: string): Promise<void> {
+  // Mark this board for initialization before the app scripts run.
+  // addInitScript fires before page scripts on every navigation, so the flag
+  // is always present even if the page reloads mid-test.
+  await page.addInitScript(({ id, key }) => {
+    try {
+      const raw = localStorage.getItem(key);
+      const list: string[] = raw ? JSON.parse(raw) : [];
+      if (!list.includes(id)) list.push(id);
+      localStorage.setItem(key, JSON.stringify(list));
+    } catch { /* ignore */ }
+  }, { id: boardId, key: 'tavla-pending-init' });
   await page.goto(`/${boardId}`);
   await page.locator('section').first().waitFor();
+}
+
+/**
+ * Navigate to an existing board as a joining peer: does NOT set the init flag,
+ * so no default columns are created locally — data arrives via WebRTC sync.
+ */
+export async function joinBoard(page: Page, boardId: string): Promise<void> {
+  await page.goto(`/${boardId}`);
+  await page.locator('section').first().waitFor({ timeout: 15000 });
 }
 
 /** Reload the page and wait until the board is interactive again. */
@@ -69,21 +92,27 @@ export async function openMenu(page: Page): Promise<void> {
 // ---------------------------------------------------------------------------
 
 /** Open a fresh browser context + page on a given board. */
-export async function openClient(browser: Browser, boardId: string, touch = false) {
+export async function openClient(browser: Browser, boardId: string, touch = false, isCreator = true) {
   const context = await browser.newContext({ hasTouch: touch });
   const page = await context.newPage();
-  await gotoBoard(page, boardId);
+  if (isCreator) {
+    await gotoBoard(page, boardId);
+  } else {
+    await joinBoard(page, boardId);
+  }
   return { context, page };
 }
 
 /**
  * Open two fresh clients on the same new board and wait for WebRTC peers
  * to connect before returning.
+ * Client A creates the board (gets default columns), client B joins and
+ * receives the columns via WebRTC sync.
  */
 export async function openTwoClients(browser: Browser) {
   const boardId = generateBoardId();
-  const A = await openClient(browser, boardId);
-  const B = await openClient(browser, boardId);
+  const A = await openClient(browser, boardId, false, true);
+  const B = await openClient(browser, boardId, false, false);
   await waitForPeerSync(A.page);
   return { boardId, A, B };
 }

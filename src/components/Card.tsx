@@ -1,8 +1,8 @@
-import { createSignal, Show, For } from 'solid-js';
+import { createSignal, Show, For, onMount, onCleanup } from 'solid-js';
 import { useNavigate } from '@tanstack/solid-router';
 import { Task } from '../store/types';
 import { useBoard } from '../store/context';
-import { startDrag, startTouchDrag, updateTouchDrag, endTouchDrag, isDragging, dragTaskId } from './dragState';
+import { startDrag, startTouchDrag, updateTouchDrag, endTouchDrag, cancelTouchDrag, isDragging, isDragArmed, dragTaskId } from './dragState';
 import { showSubtasksOnCards } from '../store/settings';
 
 interface CardProps {
@@ -15,6 +15,7 @@ export default function Card(props: CardProps) {
   const navigate = useNavigate();
   const [editingTitle, setEditingTitle] = createSignal(false);
   const [titleValue, setTitleValue] = createSignal('');
+  let articleRef: HTMLElement | undefined;
 
   const subtaskCount = () => props.task.subtasks.length;
   const doneCount = () => props.task.subtasks.filter(s => s.done).length;
@@ -63,12 +64,6 @@ export default function Card(props: CardProps) {
     startTouchDrag(touch, props.task.id, props.task.columnId, props.task.title);
   }
 
-  function handleTouchMove(e: TouchEvent) {
-    if (e.touches.length > 0) {
-      updateTouchDrag(e.touches[0]);
-    }
-  }
-
   function handleTouchEnd(e: TouchEvent) {
     const touch = e.changedTouches[0];
     if (touch) {
@@ -76,18 +71,37 @@ export default function Card(props: CardProps) {
     }
   }
 
+  function handleTouchCancel() {
+    cancelTouchDrag();
+  }
+
+  onMount(() => {
+    if (!articleRef) return;
+    // Non-passive listener so we can call e.preventDefault() to block scroll
+    // once the long-press drag is armed.
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length === 0) return;
+      updateTouchDrag(e.touches[0]);
+      // Prevent the browser from scrolling once drag is armed or active
+      if (isDragArmed() || isDragging()) e.preventDefault();
+    };
+    articleRef.addEventListener('touchmove', onTouchMove, { passive: false });
+    onCleanup(() => articleRef!.removeEventListener('touchmove', onTouchMove));
+  });
+
   const isBeingDragged = () => isDragging() && dragTaskId() === props.task.id;
 
   return (
     <article
+      ref={articleRef}
       data-task-id={props.task.id}
       data-order={props.task.order}
       onClick={handleClick}
       onMouseDown={handleMouseDown}
       onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
-      class="relative cursor-pointer select-none touch-none rounded border-2 transition-all"
+      onTouchCancel={handleTouchCancel}
+      class="relative cursor-pointer select-none rounded border-2 transition-all"
       classList={{
         'px-3 py-2 bg-white border-gray-200 border-l-4 border-l-brand-300 shadow-sm hover:shadow-md': !isBeingDragged(),
         'h-10 border-dashed border-gray-300 bg-gray-100 shadow-none pointer-events-none': isBeingDragged(),
